@@ -8,7 +8,7 @@ import 'package:dhbwstudentapp/native/widget/ios_widget_helper.dart';
 /// methods to enable/disable or update the widget
 ///
 class WidgetHelper {
-  static WidgetHelper _instance;
+  static late WidgetHelper _instance;
 
   WidgetHelper() {
     if (_instance != null) return;

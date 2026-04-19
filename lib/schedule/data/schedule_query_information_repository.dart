@@ -49,8 +49,8 @@ class ScheduleQueryInformationRepository {
       ScheduleQueryInformationEntity.tableName(),
       where: "start=? AND end=?",
       whereArgs: [
-        queryInformation.start.millisecondsSinceEpoch,
-        queryInformation.end.millisecondsSinceEpoch
+        queryInformation.start?.millisecondsSinceEpoch,
+        queryInformation.end?.millisecondsSinceEpoch
       ],
     );
 

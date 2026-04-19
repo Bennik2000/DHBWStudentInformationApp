@@ -12,7 +12,7 @@ import 'package:provider/provider.dart';
 class DualisPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    StudyGradesViewModel viewModel = Provider.of<BaseViewModel>(context);
+    StudyGradesViewModel viewModel = Provider.of<BaseViewModel>(context) as StudyGradesViewModel;
 
     Widget widget;
 

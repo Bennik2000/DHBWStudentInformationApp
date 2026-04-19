@@ -33,7 +33,7 @@ class ScheduleProvider {
   final List<ScheduleUpdatedCallback> _scheduleUpdatedCallbacks =
       <ScheduleUpdatedCallback>[];
 
-  ScheduleFilter _scheduleFilter;
+  late ScheduleFilter _scheduleFilter;
 
   final List<ScheduleEntryChangedCallback> _scheduleEntryChangedCallbacks =
       <ScheduleEntryChangedCallback>[];
@@ -162,8 +162,8 @@ class ScheduleProvider {
 
     for (var addedEntry in diff.addedEntries) {
       if (queryInformation.any((i) =>
-          addedEntry.end.isAfter(i.start) &&
-          addedEntry.start.isBefore(i.end))) {
+          (addedEntry.end?.isAfter(i.start ?? DateTime.now()) ?? false) &&
+          (addedEntry.start?.isBefore(i.end ?? DateTime.now()) ?? false))) {
         cleanedAddedEntries.add(addedEntry);
       }
     }

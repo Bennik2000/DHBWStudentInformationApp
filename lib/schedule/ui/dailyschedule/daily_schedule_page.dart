@@ -16,11 +16,11 @@ class DailySchedulePage extends StatefulWidget {
 }
 
 class _DailySchedulePageState extends State<DailySchedulePage> {
-  DailyScheduleViewModel viewModel;
+  late DailyScheduleViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    viewModel = Provider.of<BaseViewModel>(context);
+    viewModel = Provider.of<BaseViewModel>(context) as DailyScheduleViewModel;
 
     return PropertyChangeProvider<DailyScheduleViewModel, String>(
       value: viewModel,
@@ -34,18 +34,18 @@ class _DailySchedulePageState extends State<DailySchedulePage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
                 child: PropertyChangeConsumer<DailyScheduleViewModel, String>(
-                  builder: (BuildContext context, DailyScheduleViewModel model,
-                      Set properties) {
+                  builder: (BuildContext context, DailyScheduleViewModel? model,
+                      Set<String>? properties) {
                     var dateFormat = DateFormat.yMMMMEEEEd(
                         L.of(context).locale.languageCode);
                     return Text(
-                      dateFormat.format(model.currentDate),
+                      dateFormat.format(model?.currentDate ?? DateTime.now()),
                       style: textStyleDailyScheduleCurrentDate(context),
                     );
                   },
                 ),
               ),
-              (viewModel.daySchedule?.entries?.length ?? 0) == 0
+              (viewModel.daySchedule.entries.length) == 0
                   ? Padding(
                       padding: const EdgeInsets.fromLTRB(0, 32, 0, 0),
                       child: Column(
@@ -93,8 +93,8 @@ class _DailySchedulePageState extends State<DailySchedulePage> {
     var now = DateTime.now();
     var nowIndicatorInserted = false;
 
-    for (var entry in viewModel.daySchedule?.entries) {
-      if (!nowIndicatorInserted && (entry.end.isAfter(now))) {
+    for (var entry in viewModel.daySchedule.entries) {
+      if (!nowIndicatorInserted && (entry.end?.isAfter(now) ?? false)) {
         entryWidgets.add(CurrentTimeIndicatorWidget());
         nowIndicatorInserted = true;
       }

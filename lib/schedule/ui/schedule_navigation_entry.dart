@@ -10,7 +10,7 @@ import 'package:kiwi/kiwi.dart';
 import 'package:property_change_notifier/property_change_notifier.dart';
 
 class ScheduleNavigationEntry extends NavigationEntry {
-  ScheduleViewModel _viewModel;
+  ScheduleViewModel? _viewModel;
 
   @override
   Widget icon(BuildContext context) {
@@ -19,13 +19,13 @@ class ScheduleNavigationEntry extends NavigationEntry {
 
   @override
   BaseViewModel initViewModel() {
-    if (_viewModel != null) return _viewModel;
+    if (_viewModel != null) return _viewModel!;
 
     _viewModel = ScheduleViewModel(
       KiwiContainer().resolve(),
     );
 
-    return _viewModel;
+    return _viewModel!;
   }
 
   @override
@@ -43,11 +43,11 @@ class ScheduleNavigationEntry extends NavigationEntry {
     initViewModel();
     return [
       PropertyChangeProvider<ScheduleViewModel, String>(
-        value: _viewModel,
-        child: PropertyChangeConsumer(
+        value: _viewModel!,
+        child: PropertyChangeConsumer<ScheduleViewModel, String>(
             properties: const ["didSetupProperly"],
-            builder: (BuildContext _, ScheduleViewModel __, Set<Object> ___) =>
-                _viewModel.didSetupProperly
+            builder: (BuildContext _, ScheduleViewModel? __, Set<String>? ___) =>
+                (_viewModel?.didSetupProperly ?? false)
                     ? Container()
                     : IconButton(
                         icon: Icon(Icons.help_outline),
@@ -58,11 +58,11 @@ class ScheduleNavigationEntry extends NavigationEntry {
                       )),
       ),
       PropertyChangeProvider<ScheduleViewModel, String>(
-        value: _viewModel,
-        child: PropertyChangeConsumer(
+        value: _viewModel!,
+        child: PropertyChangeConsumer<ScheduleViewModel, String>(
           properties: const ["didSetupProperly"],
-          builder: (BuildContext _, ScheduleViewModel __, Set<Object> ___) =>
-              _viewModel.didSetupProperly
+          builder: (BuildContext _, ScheduleViewModel? __, Set<String>? ___) =>
+              (_viewModel?.didSetupProperly ?? false)
                   ? IconButton(
                       icon: Icon(Icons.filter_alt),
                       onPressed: () async {

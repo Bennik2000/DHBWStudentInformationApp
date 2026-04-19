@@ -95,7 +95,7 @@ class DualisServiceImpl extends DualisService {
         module.name,
         module.credits,
         module.finalGrade,
-        module.state,
+        module.state ?? ExamState.Pending,
       ));
     }
     return modules;
@@ -115,7 +115,7 @@ class DualisServiceImpl extends DualisService {
 
     for (var dualisModule in semesterModules) {
       var moduleExams = await _dualisScraper.loadModuleExams(
-        dualisModule.detailsUrl,
+        dualisModule.detailsUrl ?? "",
         cancellationToken,
       );
 
@@ -134,7 +134,7 @@ class DualisServiceImpl extends DualisService {
         dualisModule.name,
         dualisModule.credits,
         dualisModule.finalGrade,
-        dualisModule.state,
+        dualisModule.state ?? ExamState.Pending,
       );
 
       modules.add(module);

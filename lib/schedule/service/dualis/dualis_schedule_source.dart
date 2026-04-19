@@ -14,8 +14,8 @@ class DualisScheduleSource extends ScheduleSource {
 
   @override
   Future<ScheduleQueryResult> querySchedule(DateTime from, DateTime to,
-      [CancellationToken cancellationToken]) async {
-    if (cancellationToken == null) cancellationToken = CancellationToken();
+      [CancellationToken? cancellationToken]) async {
+    cancellationToken ??= CancellationToken();
 
     DateTime current = toStartOfMonth(from);
 
@@ -52,8 +52,8 @@ class DualisScheduleSource extends ScheduleSource {
 
   Future<void> setLoginCredentials(Credentials credentials) async {
     _dualisScraper.setLoginCredentials(
-      credentials.username,
-      credentials.password,
+      credentials.username ?? "",
+      credentials.password ?? "",
     );
   }
 

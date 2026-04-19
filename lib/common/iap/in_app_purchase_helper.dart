@@ -53,7 +53,7 @@ class InAppPurchaseHelper {
         FlutterInappPurchase.instance.purchaseUpdated.listen(_completePurchase);
 
     _purchaseErrorSubscription =
-        FlutterInappPurchase.instance.purchaseError.listen((PurchaseResult? event) => _onPurchaseError(event));
+        FlutterInappPurchase.instance.purchaseError.listen((event) => _onPurchaseError(event));
 
     print("In app purchases initialized");
 

@@ -8,9 +8,9 @@ class DailyScheduleViewModel extends BaseViewModel {
 
   final ScheduleProvider scheduleProvider;
 
-  DateTime currentDate;
+  late DateTime currentDate;
 
-  Schedule daySchedule;
+  late Schedule daySchedule;
 
   DailyScheduleViewModel(this.scheduleProvider) {
     scheduleProvider.addScheduleUpdatedCallback(_scheduleUpdatedCallback);

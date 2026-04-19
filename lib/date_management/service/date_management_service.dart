@@ -15,8 +15,8 @@ class DateManagementService {
     );
 
     var allDates = AllDatesExtract().extractAllDates(
-      queryResult,
-      parameters.databaseName,
+      queryResult ?? "",
+      parameters.databaseName ?? "",
     );
 
     return allDates;

@@ -34,8 +34,8 @@ class DualisModule {
   final String name;
   final String finalGrade;
   final String credits;
-  final String detailsUrl;
-  final ExamState state;
+  final String? detailsUrl;
+  final ExamState? state;
 
   DualisModule(
     this.id,

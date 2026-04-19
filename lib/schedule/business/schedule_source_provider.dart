@@ -55,7 +55,7 @@ class ScheduleSourceProvider {
     };
 
     if (initializer.containsKey(scheduleSourceType)) {
-      scheduleSource = await initializer[scheduleSourceType]();
+      scheduleSource = await initializer[scheduleSourceType]!();
     }
 
     _currentScheduleSource = scheduleSource;

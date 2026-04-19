@@ -22,7 +22,7 @@ class _IcalUrlPageState extends State<IcalUrlPage> {
           child: Center(
             child: Text(
               L.of(context).onboardingIcalPageTitle,
-              style: Theme.of(context).textTheme.headline4,
+              style: Theme.of(context).textTheme.headlineMedium,
               textAlign: TextAlign.center,
             ),
           ),
@@ -33,7 +33,7 @@ class _IcalUrlPageState extends State<IcalUrlPage> {
         ),
         Text(
           L.of(context).onboardingIcalPageDescription,
-          style: Theme.of(context).textTheme.bodyText2,
+          style: Theme.of(context).textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),
         Expanded(

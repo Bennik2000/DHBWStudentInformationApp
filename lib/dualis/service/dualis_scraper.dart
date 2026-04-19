@@ -26,7 +26,7 @@ class DualisScraper {
       cancellationToken ?? CancellationToken(),
     );
 
-    return AllModulesExtract().extractAllModules(allModulesPageResponse);
+    return AllModulesExtract().extractAllModules(allModulesPageResponse ?? "");
   }
 
   Future<List<DualisExam>> loadModuleExams(
@@ -39,7 +39,7 @@ class DualisScraper {
     );
 
     return ExamsFromModuleDetailsExtract().extractExamsFromModuleDetails(
-      detailsResponse,
+      detailsResponse ?? "",
     );
   }
 
@@ -53,7 +53,7 @@ class DualisScraper {
 
     var semesters = SemestersFromCourseResultPageExtract()
         .extractSemestersFromCourseResults(
-      courseResultsResponse,
+      courseResultsResponse ?? "",
       dualisEndpoint,
     );
 
@@ -75,7 +75,7 @@ class DualisScraper {
     );
 
     return ModulesFromCourseResultPageExtract()
-        .extractModulesFromCourseResultPage(coursePage, dualisEndpoint);
+        .extractModulesFromCourseResultPage(coursePage ?? "", dualisEndpoint);
   }
 
   Future<StudyGrades> loadStudyGrades(
@@ -87,7 +87,7 @@ class DualisScraper {
     );
 
     return StudyGradesFromStudentResultsPageExtract()
-        .extractStudyGradesFromStudentsResultsPage(studentsResultsPage);
+        .extractStudyGradesFromStudentsResultsPage(studentsResultsPage ?? "");
   }
 
   Future<Schedule> loadMonthlySchedule(
@@ -100,7 +100,7 @@ class DualisScraper {
     var result = await _dualisAuthentication.authenticatedGet(
         requestUrl, cancellationToken);
 
-    var schedule = MonthlyScheduleExtract().extractScheduleFromMonthly(result);
+    var schedule = MonthlyScheduleExtract().extractScheduleFromMonthly(result ?? "");
 
     schedule.urls.add(dualisEndpoint);
 

@@ -29,25 +29,25 @@ class MonthlyScheduleExtract {
     }
 
     allEntries.sort(
-      (ScheduleEntry e1, ScheduleEntry e2) => e1?.start?.compareTo(e2?.start),
+      (ScheduleEntry e1, ScheduleEntry e2) => e1.start?.compareTo(e2.start ?? DateTime.now()) ?? 0,
     );
 
     return Schedule.fromList(allEntries);
   }
 
   ScheduleEntry _extractEntry(Element appointment) {
-    var date = appointment.parent.parent
-        .querySelector(".tbsubhead a")
-        .attributes["title"];
+    var date = appointment.parent?.parent
+        ?.querySelector(".tbsubhead a")
+        ?.attributes["title"];
 
     var information = appointment.attributes["title"];
-    var informationParts = information.split(" / ");
+    var informationParts = (information ?? "").split(" / ");
 
     var startAndEnd = informationParts[0].split(" - ");
     var start = "$date ${startAndEnd[0]}";
     var end = "$date ${startAndEnd[1]}";
-    var room = informationParts[1];
-    var title = informationParts[2];
+    var room = informationParts.length > 1 ? informationParts[1] : "";
+    var title = informationParts.length > 2 ? informationParts[2] : "";
 
     var dateFormat = DateFormat("dd.MM.yyyy HH:mm");
     var startDate = dateFormat.parse(start);

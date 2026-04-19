@@ -55,8 +55,8 @@ class StudyGradesViewModel extends BaseViewModel {
 
     try {
       var result = await _dualisService.login(
-        credentials.username,
-        credentials.password,
+        credentials.username ?? "",
+        credentials.password ?? "",
       );
 
       success = result == LoginResult.LoggedIn;
@@ -211,14 +211,14 @@ class StudyGradesViewModel extends BaseViewModel {
 
   Future _loadInitialSemester() async {
     if (_semesterNames == null) return;
-    if (_semesterNames.isEmpty) return;
+    if (_semesterNames!.isEmpty) return;
 
     var lastViewedSemester = await _preferencesProvider.getLastViewedSemester();
 
-    if (_semesterNames.contains(lastViewedSemester)) {
-      loadSemester(lastViewedSemester);
+    if (_semesterNames!.contains(lastViewedSemester)) {
+      loadSemester(lastViewedSemester ?? "");
     } else {
-      loadSemester(_semesterNames.first);
+      loadSemester(_semesterNames!.first);
     }
   }
 

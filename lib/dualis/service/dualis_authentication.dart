@@ -74,7 +74,7 @@ class DualisAuthentication {
     );
 
     _dualisUrls!.mainPageUrl = LoginRedirectUrlExtract().readRedirectUrl(
-      redirectPage,
+      redirectPage ?? "",
       dualisEndpoint,
     );
 
@@ -91,7 +91,7 @@ class DualisAuthentication {
     );
 
     UrlsFromMainPageExtract().parseMainPage(
-      mainPage,
+      mainPage ?? "",
       _dualisUrls!,
       dualisEndpoint,
     );
@@ -149,8 +149,8 @@ class DualisAuthentication {
 
     cancellationToken.throwIfCancelled();
 
-    if (!TimeoutExtract().isTimeoutErrorPage(result) &&
-        !AccessDeniedExtract().isAccessDeniedPage(result)) {
+    if (!TimeoutExtract().isTimeoutErrorPage(result ?? "") &&
+        !AccessDeniedExtract().isAccessDeniedPage(result ?? "")) {
       return result;
     }
 

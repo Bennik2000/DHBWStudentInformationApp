@@ -9,7 +9,7 @@ class ScheduleQueryResult {
   ScheduleQueryResult(this.schedule, this.errors);
 
   ScheduleQueryResult.fromEmpty()
-      : schedule = Schedule([]),
+      : schedule = Schedule(),
         errors = [];
 }
 

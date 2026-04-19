@@ -21,7 +21,7 @@ class _MannheimPageState extends State<MannheimPage> {
           child: Center(
             child: Text(
               L.of(context).onboardingMannheimTitle,
-              style: Theme.of(context).textTheme.headline4,
+              style: Theme.of(context).textTheme.headlineMedium,
               textAlign: TextAlign.center,
             ),
           ),
@@ -32,7 +32,7 @@ class _MannheimPageState extends State<MannheimPage> {
         ),
         Text(
           L.of(context).onboardingMannheimDescription,
-          style: Theme.of(context).textTheme.bodyText2,
+          style: Theme.of(context).textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),
         Expanded(

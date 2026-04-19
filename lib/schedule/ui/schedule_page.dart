@@ -29,7 +29,7 @@ class _SchedulePageState extends State<SchedulePage> {
 
   @override
   Widget build(BuildContext context) {
-    ScheduleViewModel viewModel = Provider.of<BaseViewModel>(context);
+    ScheduleViewModel viewModel = Provider.of<BaseViewModel>(context) as ScheduleViewModel;
 
     if (!viewModel.didSetupProperly) {
       return ScheduleEmptyState();

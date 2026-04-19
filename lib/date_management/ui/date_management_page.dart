@@ -14,9 +14,9 @@ import 'package:provider/provider.dart';
 class DateManagementPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    DateManagementViewModel viewModel = Provider.of<BaseViewModel>(context);
+    DateManagementViewModel viewModel = Provider.of<BaseViewModel>(context) as DateManagementViewModel;
 
-    return PropertyChangeProvider<DateManagementViewModel, Object>(
+    return PropertyChangeProvider<DateManagementViewModel, String>(
       value: viewModel,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,11 +44,11 @@ class DateManagementPage extends StatelessWidget {
         children: <Widget>[
           SingleChildScrollView(
             scrollDirection: Axis.vertical,
-            child: PropertyChangeConsumer(
+            child: PropertyChangeConsumer<DateManagementViewModel, String>(
               builder: (
                 BuildContext context,
-                DateManagementViewModel model,
-                _,
+                DateManagementViewModel? model,
+                Set<String>? _,
               ) =>
                   AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
@@ -72,11 +72,11 @@ class DateManagementPage extends StatelessWidget {
   }
 
   Widget _buildAllDatesDataTable(
-    DateManagementViewModel model,
+    DateManagementViewModel? model,
     BuildContext context,
   ) {
     return DataTable(
-      key: ValueKey(model.dateEntriesKeyIndex),
+      key: ValueKey(model?.dateEntriesKeyIndex),
       rows: _buildDataTableRows(model, context),
       columns: <DataColumn>[
         DataColumn(
@@ -90,7 +90,7 @@ class DateManagementPage extends StatelessWidget {
   }
 
   List<DataRow> _buildDataTableRows(
-    DateManagementViewModel model,
+    DateManagementViewModel? model,
     BuildContext context,
   ) {
     var dataRows = <DataRow>[];
@@ -99,9 +99,9 @@ class DateManagementPage extends StatelessWidget {
         DataRow(
           cells: <DataCell>[
             DataCell(
-                Text(dateEntry.description,
-                    style: dateEntry.end.isBefore(DateTime.now())
-                        ? TextStyle(decoration: TextDecoration.lineThrough)
+                Text(dateEntry.description ?? "",
+                    style: (dateEntry.end?.isBefore(DateTime.now()) ?? false)
+                        ? const TextStyle(decoration: TextDecoration.lineThrough)
                         : null), onTap: () {
               showDateEntryDetailBottomSheet(context, dateEntry);
             }),
@@ -110,22 +110,22 @@ class DateManagementPage extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      DateFormat.yMd(L.of(context).locale.languageCode)
-                          .format(dateEntry.start),
-                      style: Theme.of(context).textTheme.bodyText1,
-                    ),
+                    if (dateEntry.start != null)
+                      Text(
+                        DateFormat.yMd(L.of(context).locale.languageCode)
+                            .format(dateEntry.start!),
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
                     // When the date entry has a time of 00:00 don't show it.
                     // It means the date entry is for the whole day
-                    isAtMidnight(dateEntry.start)
-                        ? Container()
-                        : Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 4, 0, 0),
-                            child: Text(
-                              DateFormat.Hm(L.of(context).locale.languageCode)
-                                  .format(dateEntry.start),
-                            ),
-                          ),
+                    if (dateEntry.start != null && !isAtMidnight(dateEntry.start!))
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 4, 0, 0),
+                        child: Text(
+                          DateFormat.Hm(L.of(context).locale.languageCode)
+                              .format(dateEntry.start!),
+                        ),
+                      ),
                   ],
                 ), onTap: () {
               showDateEntryDetailBottomSheet(context, dateEntry);
@@ -152,14 +152,14 @@ class DateManagementPage extends StatelessWidget {
   }
 
   Widget buildErrorDisplay(BuildContext context) {
-    return PropertyChangeConsumer<DateManagementViewModel, Object>(
+    return PropertyChangeConsumer<DateManagementViewModel, String>(
       properties: const [
         "updateFailed",
       ],
-      builder: (BuildContext context, DateManagementViewModel model,
-              Set properties) =>
+      builder: (BuildContext context, DateManagementViewModel? model,
+              Set<String>? properties) =>
           ErrorDisplay(
-        show: model.updateFailed,
+        show: model?.updateFailed ?? false,
       ),
     );
   }

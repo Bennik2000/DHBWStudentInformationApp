@@ -2,7 +2,7 @@ import 'package:dhbwstudentapp/common/data/database_entity.dart';
 import 'package:dhbwstudentapp/schedule/model/schedule_entry.dart';
 
 class ScheduleEntryEntity extends DatabaseEntity {
-  ScheduleEntry _scheduleEntry;
+  late ScheduleEntry _scheduleEntry;
 
   ScheduleEntryEntity.fromModel(ScheduleEntry scheduleEntry) {
     _scheduleEntry = scheduleEntry;
@@ -14,12 +14,12 @@ class ScheduleEntryEntity extends DatabaseEntity {
 
   @override
   void fromMap(Map<String, dynamic> map) {
-    DateTime startDate;
+    DateTime? startDate;
     if (map["start"] != null) {
       startDate = DateTime.fromMillisecondsSinceEpoch(map["start"]);
     }
 
-    DateTime endDate;
+    DateTime? endDate;
     if (map["end"] != null) {
       endDate = DateTime.fromMillisecondsSinceEpoch(map["end"]);
     }

@@ -15,8 +15,8 @@ class CalendarExportPage extends StatefulWidget {
   final bool isCalendarSyncEnabled;
 
   const CalendarExportPage(
-      {Key key,
-      this.entriesToExport,
+      {Key? key,
+      required this.entriesToExport,
       this.isCalendarSyncWidget = false,
       this.isCalendarSyncEnabled = false})
       : super(key: key);
@@ -30,7 +30,7 @@ class _CalendarExportPageState extends State<CalendarExportPage> {
   final List<DateEntry> entriesToExport;
   final bool isCalendarSyncWidget;
   final bool isCalendarSyncEnabled;
-  CalendarExportViewModel viewModel;
+  late CalendarExportViewModel viewModel;
 
   _CalendarExportPageState(this.entriesToExport, this.isCalendarSyncWidget,
       this.isCalendarSyncEnabled);
@@ -60,8 +60,8 @@ class _CalendarExportPageState extends State<CalendarExportPage> {
           title: Text(this.isCalendarSyncWidget
               ? L.of(context).calendarSyncPageTitle
               : L.of(context).dateManagementExportToCalendar),
-          toolbarTextStyle: Theme.of(context).textTheme.bodyText2,
-          titleTextStyle: Theme.of(context).textTheme.headline6,
+          toolbarTextStyle: Theme.of(context).textTheme.bodyMedium,
+          titleTextStyle: Theme.of(context).textTheme.titleLarge,
         ),
         body: Column(
           children: <Widget>[
@@ -89,15 +89,15 @@ class _CalendarExportPageState extends State<CalendarExportPage> {
   Widget _buildCalendarList() {
     return Expanded(
       child: PropertyChangeConsumer<CalendarExportViewModel, String>(
-        builder: (BuildContext context, CalendarExportViewModel viewModel, _) =>
+        builder: (BuildContext context, CalendarExportViewModel? vm, Set<String>? _) =>
             ListView.builder(
-          itemCount: viewModel.calendars.length,
+          itemCount: vm?.calendars.length ?? 0,
           itemBuilder: (BuildContext context, int index) {
-            var isSelected = viewModel.selectedCalendar?.id ==
-                viewModel.calendars[index]?.id;
+            var isSelected = vm!.selectedCalendar?.id ==
+                vm.calendars[index].id;
 
             return _buildCalendarListEntry(
-              viewModel.calendars[index],
+              vm.calendars[index],
               isSelected,
             );
           },
@@ -163,9 +163,9 @@ class _CalendarExportPageState extends State<CalendarExportPage> {
               height: 24,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isSelected ? Color(calendar.color) : Colors.transparent,
+                color: isSelected ? Color(calendar.color ?? 0xFF000000) : Colors.transparent,
                 border: Border.all(
-                  color: Color(calendar.color),
+                  color: Color(calendar.color ?? 0xFF000000),
                   width: 4,
                 ),
               ),
@@ -181,7 +181,7 @@ class _CalendarExportPageState extends State<CalendarExportPage> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 0, 0),
-              child: Text(calendar.name),
+              child: Text(calendar.name ?? ""),
             ),
           ],
         ),
@@ -191,8 +191,8 @@ class _CalendarExportPageState extends State<CalendarExportPage> {
 
   Widget _buildExportButton() {
     return PropertyChangeConsumer<CalendarExportViewModel, String>(
-      builder: (BuildContext context, CalendarExportViewModel viewModel, _) =>
-          viewModel.isExporting
+      builder: (BuildContext context, CalendarExportViewModel? viewModel, Set<String>? _) =>
+          viewModel?.isExporting ?? false
               ? const Padding(
                   padding: EdgeInsets.fromLTRB(8, 8, 8, 15),
                   child: SizedBox(
@@ -201,7 +201,7 @@ class _CalendarExportPageState extends State<CalendarExportPage> {
                       child: CircularProgressIndicator()),
                 )
               : Container(
-                  decoration: !viewModel.canExport
+                  decoration: !(viewModel?.canExport ?? false)
                       ? new BoxDecoration(
                           color: Theme.of(context).colorScheme.background)
                       : new BoxDecoration(
@@ -229,17 +229,17 @@ class _CalendarExportPageState extends State<CalendarExportPage> {
                           color: Colors.white,
                         ),
                       ),
-                      onTap: viewModel.canExport
+                      onTap: (viewModel?.canExport ?? false)
                           ? () async {
                               if (this.isCalendarSyncWidget) {
                                 var preferencesProvider = KiwiContainer()
                                     .resolve<PreferencesProvider>();
                                 preferencesProvider.setSelectedCalendar(
-                                    viewModel.selectedCalendar);
+                                    viewModel?.selectedCalendar);
                                 preferencesProvider
                                     .setIsCalendarSyncEnabled(true);
                               }
-                              await viewModel.export();
+                              await viewModel?.export();
                               Navigator.of(context).pop();
                             }
                           : null,

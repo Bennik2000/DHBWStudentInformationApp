@@ -192,7 +192,7 @@ class ScheduleWidget extends StatelessWidget {
   List<Widget> buildEntryWidgets(
       double hourHeight, double minuteHeight, double width, int columns) {
     if (schedule == null) return <Widget>[];
-    if (schedule.entries.isEmpty) return <Widget>[];
+    if (schedule!.entries.isEmpty) return <Widget>[];
 
     var entryWidgets = <Widget>[];
 
@@ -205,7 +205,7 @@ class ScheduleWidget extends StatelessWidget {
       var xPosition = columnWidth * i;
       var maxWidth = columnWidth;
 
-      var columnSchedule = schedule.trim(columnStartDate, columnEndDate);
+      var columnSchedule = schedule!.trim(columnStartDate, columnEndDate);
 
       entryWidgets.addAll(buildEntryWidgetsForColumn(
         maxWidth,

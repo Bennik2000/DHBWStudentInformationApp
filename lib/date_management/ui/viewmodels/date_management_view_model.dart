@@ -33,16 +33,16 @@ class DateManagementViewModel extends BaseViewModel {
 
   final CancelableMutex _updateMutex = CancelableMutex();
 
-  Timer _errorResetTimer;
+  Timer? _errorResetTimer;
 
-  List<String> _years;
+  late List<String> _years;
   List<String> get years => _years;
 
-  String _currentSelectedYear;
-  String get currentSelectedYear => _currentSelectedYear;
+  String? _currentSelectedYear;
+  String? get currentSelectedYear => _currentSelectedYear;
 
-  List<DateEntry> _allDates;
-  List<DateEntry> get allDates => _allDates;
+  List<DateEntry>? _allDates;
+  List<DateEntry>? get allDates => _allDates;
 
   bool _showPassedDates = false;
   bool get showPassedDates => _showPassedDates;
@@ -53,8 +53,8 @@ class DateManagementViewModel extends BaseViewModel {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  DateDatabase _currentDateDatabase;
-  DateDatabase get currentDateDatabase => _currentDateDatabase;
+  DateDatabase? _currentDateDatabase;
+  DateDatabase? get currentDateDatabase => _currentDateDatabase;
 
   int _dateEntriesKeyIndex = 0;
   int get dateEntriesKeyIndex => _dateEntriesKeyIndex;
@@ -117,7 +117,7 @@ class DateManagementViewModel extends BaseViewModel {
     notifyListeners("updateFailed");
   }
 
-  Future<List<DateEntry>> _readUpdatedDateEntries() async {
+  Future<List<DateEntry>?> _readUpdatedDateEntries() async {
     try {
       var loadedDateEntries = await _dateEntryProvider.getDateEntries(
         dateSearchParameters,
@@ -157,7 +157,7 @@ class DateManagementViewModel extends BaseViewModel {
     _currentDateDatabase = database;
     notifyListeners("currentDateDatabase");
 
-    _preferencesProvider.setLastViewedDateEntryDatabase(database?.id);
+    _preferencesProvider.setLastViewedDateEntryDatabase(database?.id ?? "");
   }
 
   void setCurrentSelectedYear(String year) {
@@ -194,7 +194,7 @@ class DateManagementViewModel extends BaseViewModel {
 
   void _cancelErrorInFuture() async {
     if (_errorResetTimer != null) {
-      _errorResetTimer.cancel();
+      _errorResetTimer?.cancel();
     }
 
     _errorResetTimer = Timer(

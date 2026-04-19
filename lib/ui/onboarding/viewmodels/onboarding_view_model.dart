@@ -61,7 +61,7 @@ class OnboardingViewModel extends BaseViewModel {
 
     var lastPage = stepsBackstack.keys.last;
 
-    _stepIndex = stepsBackstack[lastPage];
+    _stepIndex = stepsBackstack[lastPage] ?? 0;
 
     stepsBackstack.remove(lastPage);
 
@@ -77,7 +77,7 @@ class OnboardingViewModel extends BaseViewModel {
       return;
     }
 
-    var nextDesiredStep = pages[currentStep].nextStep();
+    var nextDesiredStep = pages[currentStep]?.nextStep();
 
     stepsBackstack[currentStep] = _stepIndex;
 

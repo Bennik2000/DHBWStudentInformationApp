@@ -2,11 +2,11 @@ import 'package:html/dom.dart';
 
 import 'package:universal_html/html.dart' as html;
 
-String trimAndEscapeString(String htmlString) {
-  if (htmlString == null) return null;
+String trimAndEscapeString(String? htmlString) {
+  if (htmlString == null) return "";
 
   var text = html.Element.span()..appendHtml(htmlString);
-  return text.innerText.trim();
+  return text.innerText?.trim() ?? "";
 }
 
 Element getElementByTagName(
@@ -58,10 +58,10 @@ class ParseException implements Exception {
 
 class ElementNotFoundParseException implements ParseException {
   @override
-  Object innerException;
+  Object innerException = "";
 
   @override
-  StackTrace trace;
+  StackTrace trace = StackTrace.empty;
 
   final String elementDescription;
 

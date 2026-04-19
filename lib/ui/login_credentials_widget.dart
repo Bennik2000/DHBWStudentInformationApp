@@ -7,10 +7,10 @@ class LoginCredentialsWidget extends StatefulWidget {
   final Function onSubmitted;
 
   const LoginCredentialsWidget({
-    Key key,
-    this.usernameEditingController,
-    this.passwordEditingController,
-    this.onSubmitted,
+    Key? key,
+    required this.usernameEditingController,
+    required this.passwordEditingController,
+    required this.onSubmitted,
   }) : super(key: key);
 
   @override

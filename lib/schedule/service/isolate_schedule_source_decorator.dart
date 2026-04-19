@@ -70,7 +70,7 @@ class IsolateScheduleSourceDecorator extends ScheduleSource {
     _isolateToMain = isolateToMain.asBroadcastStream();
     _isolate = await Isolate.spawn(
         scheduleSourceIsolateEntryPoint, isolateToMain.sendPort);
-    _sendPort = await _isolateToMain.first;
+    _sendPort = await _isolateToMain!.first;
   }
 
   @override

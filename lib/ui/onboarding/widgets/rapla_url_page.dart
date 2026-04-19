@@ -22,7 +22,7 @@ class _RaplaUrlPageState extends State<RaplaUrlPage> {
           child: Center(
             child: Text(
               L.of(context).onboardingRaplaPageTitle,
-              style: Theme.of(context).textTheme.headline4,
+              style: Theme.of(context).textTheme.headlineMedium,
               textAlign: TextAlign.center,
             ),
           ),
@@ -33,7 +33,7 @@ class _RaplaUrlPageState extends State<RaplaUrlPage> {
         ),
         Text(
           L.of(context).onboardingRaplaPageDescription,
-          style: Theme.of(context).textTheme.bodyText2,
+          style: Theme.of(context).textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),
         Expanded(

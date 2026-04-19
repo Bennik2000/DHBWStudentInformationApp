@@ -40,7 +40,7 @@ class NextDayInformationNotification extends TaskCallback {
     if (nextScheduleEntry == null) return;
 
     var format = DateFormat.Hm();
-    var daysToNextEntry = toStartOfDay(nextScheduleEntry.start)
+    var daysToNextEntry = toStartOfDay(nextScheduleEntry.start ?? now)
         .difference(toStartOfDay(now))
         .inDays;
 
@@ -60,21 +60,21 @@ class NextDayInformationNotification extends TaskCallback {
 
   String _getNotificationMessage(
       int daysToNextEntry, ScheduleEntry nextScheduleEntry, DateFormat format) {
-    String message;
+    String message = "";
     if (daysToNextEntry == 0) {
       message = interpolate(
         _localization.notificationNextClassNextClassAtMessage,
         [
-          nextScheduleEntry.title,
-          format.format(nextScheduleEntry.start),
+          nextScheduleEntry.title ?? "",
+          format.format(nextScheduleEntry.start ?? DateTime.now()),
         ],
       );
     } else if (daysToNextEntry == 1) {
       message = interpolate(
         _localization.notificationNextClassTomorrow,
         [
-          nextScheduleEntry.title,
-          format.format(nextScheduleEntry.start),
+          nextScheduleEntry.title ?? "",
+          format.format(nextScheduleEntry.start ?? DateTime.now()),
         ],
       );
     }

@@ -15,19 +15,20 @@ class Course {
 
 class MannheimCourseScraper {
   Future<List<Course>> loadCourses([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
-    if (cancellationToken == null) cancellationToken = CancellationToken();
+    cancellationToken ??= CancellationToken();
 
     var coursesPage = await _makeRequest(
       Uri.parse("https://vorlesungsplan.dhbw-mannheim.de/ical.php"),
       cancellationToken,
     );
 
+    if (coursesPage == null) return [];
     return MannheimCourseResponseParser().parseCoursePage(coursesPage.body);
   }
 
-  Future<Response> _makeRequest(
+  Future<Response?> _makeRequest(
       Uri uri, CancellationToken cancellationToken) async {
     var requestCancellationToken = http.CancellationToken();
 
