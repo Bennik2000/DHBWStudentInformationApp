@@ -20,7 +20,7 @@ enum PurchaseResultEnum {
 }
 
 typedef PurchaseCompletedCallback = Function(
-  String productId,
+  String? productId,
   PurchaseResultEnum result,
 );
 
@@ -33,10 +33,10 @@ class InAppPurchaseHelper {
 
   final PreferencesProvider _preferencesProvider;
 
-  StreamSubscription _purchaseUpdatedSubscription;
-  StreamSubscription _purchaseErrorSubscription;
+  StreamSubscription? _purchaseUpdatedSubscription;
+  StreamSubscription? _purchaseErrorSubscription;
 
-  PurchaseCompletedCallback _purchaseCallback;
+  PurchaseCompletedCallback? _purchaseCallback;
 
   InAppPurchaseHelper(this._preferencesProvider);
 
@@ -47,13 +47,13 @@ class InAppPurchaseHelper {
   Future<void> initialize() async {
     print("Initializing in app purchases...");
 
-    await FlutterInappPurchase.instance.initialize();
+    await FlutterInappPurchase.instance.initConnection();
 
     _purchaseUpdatedSubscription =
-        FlutterInappPurchase.purchaseUpdated.listen(_completePurchase);
+        FlutterInappPurchase.instance.purchaseUpdated.listen(_completePurchase);
 
     _purchaseErrorSubscription =
-        FlutterInappPurchase.purchaseError.listen(_onPurchaseError);
+        FlutterInappPurchase.instance.purchaseError.listen((PurchaseResult? event) => _onPurchaseError(event));
 
     print("In app purchases initialized");
 
@@ -71,14 +71,27 @@ class InAppPurchaseHelper {
     await _preferencesProvider.setHasPurchasedSomething(true);
 
     try {
-      await FlutterInappPurchase.instance.getProducts([id]);
-      await FlutterInappPurchase.instance.requestPurchase(id);
+      if (Platform.isIOS) {
+        await FlutterInappPurchase.instance.requestPurchase(
+          RequestPurchaseProps.inApp((
+            apple: RequestPurchaseIosProps(sku: id),
+            google: null,
+            useAlternativeBilling: null,
+          )),
+        );
+      } else {
+        await FlutterInappPurchase.instance.requestPurchase(
+          RequestPurchaseProps.inApp((
+            apple: null,
+            google: RequestPurchaseAndroidProps(skus: [id]),
+            useAlternativeBilling: null,
+          )),
+        );
+      }
 
       return PurchaseResultEnum.Success;
     } on PlatformException catch (_) {
-      if (_purchaseCallback != null) {
-        _purchaseCallback(id, PurchaseResultEnum.Error);
-      }
+      _purchaseCallback?.call(id, PurchaseResultEnum.Error);
 
       return PurchaseResultEnum.Error;
     }
@@ -95,7 +108,7 @@ class InAppPurchaseHelper {
       return PurchaseStateEnum.NotPurchased;
     }
 
-    var allPurchases = [];
+    List<Purchase> allPurchases = [];
 
     try {
       allPurchases =
@@ -124,7 +137,8 @@ class InAppPurchaseHelper {
     _purchaseCallback = callback;
   }
 
-  Future<void> _completePurchase(PurchasedItem item) async {
+  Future<void> _completePurchase(Purchase? item) async {
+    if (item == null) return;
     var purchaseResult = _purchaseResultFromItem(item);
 
     _purchaseCallback?.call(item.productId, purchaseResult);
@@ -132,11 +146,11 @@ class InAppPurchaseHelper {
     if (purchaseResult == PurchaseResultEnum.Pending) return;
     if (await _hasFinishedTransaction(item)) return;
 
-    print("Completing purchase: ${item.transactionId} (${item.productId})");
+    print("Completing purchase: ${item.id} (${item.productId})");
 
     try {
       await FlutterInappPurchase.instance.finishTransaction(
-        item,
+        purchase: item,
         isConsumable: _isConsumable(item.productId),
       );
 
@@ -151,37 +165,31 @@ class InAppPurchaseHelper {
     }
   }
 
-  PurchaseResultEnum _purchaseResultFromItem(PurchasedItem item) {
+  PurchaseResultEnum _purchaseResultFromItem(Purchase item) {
     var purchaseResult = PurchaseResultEnum.Error;
 
-    if (Platform.isAndroid) {
-      switch (item.purchaseStateAndroid) {
-        case PurchaseState.pending:
+    if (item is PurchaseAndroid) {
+      switch (item.purchaseState) {
+        case PurchaseState.Pending:
           purchaseResult = PurchaseResultEnum.Pending;
           break;
-        case PurchaseState.purchased:
+        case PurchaseState.Purchased:
           purchaseResult = PurchaseResultEnum.Success;
           break;
-        case PurchaseState.unspecified:
+        case PurchaseState.Unknown:
           purchaseResult = PurchaseResultEnum.Error;
           break;
       }
-    } else if (Platform.isIOS) {
-      switch (item.transactionStateIOS) {
-        case TransactionState.purchasing:
-          purchaseResult = PurchaseResultEnum.Pending;
-          break;
-        case TransactionState.purchased:
+    } else if (item is PurchaseIOS) {
+      switch (item.purchaseState) {
+        case PurchaseState.Purchased:
           purchaseResult = PurchaseResultEnum.Success;
           break;
-        case TransactionState.failed:
+        case PurchaseState.Pending:
+          purchaseResult = PurchaseResultEnum.Pending;
+          break;
+        default:
           purchaseResult = PurchaseResultEnum.Error;
-          break;
-        case TransactionState.restored:
-          purchaseResult = PurchaseResultEnum.Success;
-          break;
-        case TransactionState.deferred:
-          purchaseResult = PurchaseResultEnum.Pending;
           break;
       }
     }
@@ -189,8 +197,10 @@ class InAppPurchaseHelper {
     return purchaseResult;
   }
 
-  Future<bool> _hasFinishedTransaction(PurchasedItem item) async {
-    if (item.isAcknowledgedAndroid ?? false) return true;
+  Future<bool> _hasFinishedTransaction(Purchase item) async {
+    if (item is PurchaseAndroid && (item.isAcknowledgedAndroid == true)) {
+      return true;
+    }
 
     return await _preferencesProvider
             .get("purchase_${item.productId}_finished") ??
@@ -206,7 +216,7 @@ class InAppPurchaseHelper {
       return;
     }
 
-    List<PurchasedItem> purchasedItems = [];
+    List<Purchase> purchasedItems = [];
 
     if (Platform.isAndroid) {
       purchasedItems =
@@ -221,7 +231,8 @@ class InAppPurchaseHelper {
     purchasedItems.forEach(_completePurchase);
   }
 
-  void _onPurchaseError(PurchaseResult event) {
+  void _onPurchaseError(PurchaseResult? event) {
+    if (event == null) return;
     print("Failed to purchase:");
     print(event.message);
     print(event.debugMessage);
@@ -233,12 +244,11 @@ class InAppPurchaseHelper {
     return false;
   }
 
-  bool _isPurchased(PurchasedItem item) {
-    if (Platform.isAndroid) {
-      return item.purchaseStateAndroid == PurchaseState.purchased;
-    } else if (Platform.isIOS) {
-      return item.transactionStateIOS == TransactionState.purchased ||
-          item.transactionStateIOS == TransactionState.restored;
+  bool _isPurchased(Purchase item) {
+    if (item is PurchaseAndroid) {
+      return item.purchaseState == PurchaseState.Purchased;
+    } else if (item is PurchaseIOS) {
+      return item.purchaseState == PurchaseState.Purchased;
     }
 
     return false;

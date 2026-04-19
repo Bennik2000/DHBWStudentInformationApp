@@ -13,23 +13,23 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 class ScheduleWidget extends StatelessWidget {
-  final Schedule schedule;
+  final Schedule? schedule;
   final DateTime displayStart;
   final DateTime displayEnd;
   final DateTime now;
   final int displayStartHour;
   final int displayEndHour;
-  final ScheduleEntryTapCallback onScheduleEntryTap;
+  final ScheduleEntryTapCallback? onScheduleEntryTap;
 
   const ScheduleWidget({
-    Key key,
+    Key? key,
     this.schedule,
-    this.displayStart,
-    this.displayEnd,
+    required this.displayStart,
+    required this.displayEnd,
     this.onScheduleEntryTap,
-    this.now,
-    this.displayStartHour,
-    this.displayEndHour,
+    required this.now,
+    required this.displayStartHour,
+    required this.displayEndHour,
   }) : super(key: key);
 
   @override
@@ -237,11 +237,11 @@ class ScheduleWidget extends StatelessWidget {
     for (var value in laidOutEntries) {
       var entry = value.entry;
 
-      var yStart = hourHeight * (entry.start.hour - displayStartHour) +
-          minuteHeight * entry.start.minute;
+      var yStart = hourHeight * ((entry.start?.hour ?? displayStartHour) - displayStartHour) +
+          minuteHeight * (entry.start?.minute ?? 0);
 
-      var yEnd = hourHeight * (entry.end.hour - displayStartHour) +
-          minuteHeight * entry.end.minute;
+      var yEnd = hourHeight * ((entry.end?.hour ?? displayStartHour) - displayStartHour) +
+          minuteHeight * (entry.end?.minute ?? 0);
 
       var entryLeft = maxWidth * value.leftColumn;
       var entryWidth = maxWidth * (value.rightColumn - value.leftColumn);

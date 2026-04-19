@@ -1,0 +1,32 @@
+Current status:                                            
+
+    The Gradle build succeeds. There are now 679 Dart compile errors due to null-safety migration (the code was written pre-null-safety for Dart 2).
+
+    Run flutter analyze 2>&1 | grep "^  error" to see them all.
+
+    What needs to be done next:                                                      
+                                                                                          
+    Fix all 679 Dart errors. Key categories:                                                                                                         
+                                                                 
+    1. 151 missing_default_value_for_parameter — [SomeType param] → [SomeType? param] 
+    2. 94 not_initialized_non_nullable_instance_field — add ? or late or initialize fields
+    3. 62 undefined_getter — Flutter TextTheme renames: bodyText1→bodyLarge, bodyText2→bodyMedium, headline4→headlineMedium, headline5→headlineSmall,
+    headline6→titleLarge, subtitle2→titleSmall, caption→bodySmall                                    
+    4. flutter_inapp_purchase v5→v9 API in lib/common/iap/in_app_purchase_helper.dart:           
+      - PurchasedItem → PurchaseModel                                         
+      - .initialize() → .initConnection()                                                              
+      - FlutterInappPurchase.purchaseUpdated (static) → FlutterInappPurchase.instance.purchaseUpdated
+      - FlutterInappPurchase.purchaseError (static) → FlutterInappPurchase.instance.purchaseError
+      - .requestPurchase(id) → .requestPurchase(RequestPurchaseProps(sku: id))   
+      - .finishTransaction(item, isConsumable: x) → .finishTransaction(purchase: item, isConsumable: x)
+      - PurchaseState.purchased → PurchaseStateAndroid.purchased, etc.
+      - PurchasedItem.isAcknowledgedAndroid → PurchaseModel.isAcknowledged 
+    5. flutter_local_notifications v9→v18 in lib/common/ui/notification_api.dart:
+      - IOSInitializationSettings → DarwinInitializationSettings                                           
+      - IOSNotificationDetails → DarwinNotificationDetails                                                                    
+      - onSelectNotification removed → use onDidReceiveNotificationResponse
+    6. ThemeData: remove toggleableActiveColor; fix primary named param              
+    7. NavigatorObserver in lib/ui/main_page.dart: can no longer be used as mixin — refactor to composition
+    8. General null safety: add ? to nullable types, ! where values are definitely non-null, fix return_of_invalid_type errors
+
+    Fix all errors, then run flutter build apk --debug to confirm the build succeeds.

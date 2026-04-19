@@ -25,24 +25,24 @@ class PreferencesAccess {
   Future<T> get<T>(String key) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    T value;
+    T? value;
 
     switch (T) {
       case bool:
-        value = prefs.getBool(key) as T;
+        value = prefs.getBool(key) as T?;
         break;
       case String:
-        value = prefs.getString(key) as T;
+        value = prefs.getString(key) as T?;
         break;
       case double:
-        value = prefs.getDouble(key) as T;
+        value = prefs.getDouble(key) as T?;
         break;
       case int:
-        value = prefs.getInt(key) as T;
+        value = prefs.getInt(key) as T?;
         break;
     }
 
-    return value;
+    return value as T;
   }
 }
 

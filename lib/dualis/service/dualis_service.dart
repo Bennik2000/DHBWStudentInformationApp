@@ -9,28 +9,28 @@ abstract class DualisService {
   Future<LoginResult> login(
     String username,
     String password, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]);
 
   Future<StudyGrades> queryStudyGrades([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]);
 
   Future<List<String>> querySemesterNames([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]);
 
   Future<List<Module>> queryAllModules([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]);
 
   Future<Semester> querySemester(
     String name, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]);
 
   Future<void> logout([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]);
 }
 
@@ -50,25 +50,25 @@ class DualisServiceImpl extends DualisService {
   Future<LoginResult> login(
     String username,
     String password, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     return await _dualisScraper.login(
       username,
       password,
-      cancellationToken,
+      cancellationToken ?? CancellationToken(),
     );
   }
 
   @override
   Future<StudyGrades> queryStudyGrades([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
-    return await _dualisScraper.loadStudyGrades(cancellationToken);
+    return await _dualisScraper.loadStudyGrades(cancellationToken ?? CancellationToken());
   }
 
   @override
   Future<List<String>> querySemesterNames([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     var semesters = await _dualisScraper.loadSemesters(cancellationToken);
 
@@ -83,7 +83,7 @@ class DualisServiceImpl extends DualisService {
 
   @override
   Future<List<Module>> queryAllModules([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     var dualisModules = await _dualisScraper.loadAllModules(cancellationToken);
 
@@ -104,7 +104,7 @@ class DualisServiceImpl extends DualisService {
   @override
   Future<Semester> querySemester(
     String name, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     var semesterModules = await _dualisScraper.loadSemesterModules(
       name,
@@ -145,8 +145,8 @@ class DualisServiceImpl extends DualisService {
 
   @override
   Future<void> logout([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
-    await _dualisScraper.logout(cancellationToken);
+    await _dualisScraper.logout(cancellationToken ?? CancellationToken());
   }
 }

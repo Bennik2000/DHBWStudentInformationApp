@@ -46,7 +46,7 @@ class RaplaParsingUtils {
     if (start == null || end == null)
       throw ElementNotFoundParseException("start and end date container");
 
-    ScheduleEntry scheduleEntry;
+    ScheduleEntry? scheduleEntry;
 
     // The important information is stored in a html element called tooltip.
     // Depending on the Rapla configuration the tooltip is available or not.
@@ -62,7 +62,7 @@ class RaplaParsingUtils {
           extractScheduleFromTooltip(tooltip, value, scheduleEntry, start, end);
     }
 
-    return improveScheduleEntry(scheduleEntry);
+    return improveScheduleEntry(scheduleEntry!);
   }
 
   static ScheduleEntry improveScheduleEntry(ScheduleEntry scheduleEntry) {
@@ -73,7 +73,7 @@ class RaplaParsingUtils {
     var professor = scheduleEntry.professor;
     if (professor?.endsWith(",") ?? false) {
       scheduleEntry = scheduleEntry.copyWith(
-          professor: professor.substring(0, professor.length - 1));
+          professor: professor!.substring(0, professor.length - 1));
     }
 
     return scheduleEntry.copyWith(
@@ -87,7 +87,7 @@ class RaplaParsingUtils {
   static ScheduleEntry extractScheduleFromTooltip(
       List<Element> tooltip,
       Element value,
-      ScheduleEntry scheduleEntry,
+      ScheduleEntry? scheduleEntry,
       DateTime start,
       DateTime end) {
     var infotable = tooltip[0].getElementsByClassName(INFOTABLE_CLASS);
@@ -120,7 +120,7 @@ class RaplaParsingUtils {
 
   static ScheduleEntry extractScheduleDetailsFromCell(
       List<Element> timeAndClassName,
-      ScheduleEntry scheduleEntry,
+      ScheduleEntry? scheduleEntry,
       DateTime start,
       DateTime end) {
     var descriptionHtml = timeAndClassName[0].innerHtml.substring(12);
@@ -131,7 +131,7 @@ class RaplaParsingUtils {
 
     if (descriptionParts.length == 1) {
       title = descriptionParts[0];
-    } else if (descriptionParts.length > 0) {
+    } else if (descriptionParts.isNotEmpty) {
       title = descriptionParts[1];
       details = descriptionParts.join("\n");
     }
@@ -156,10 +156,7 @@ class RaplaParsingUtils {
 
     var typeString = strongTag[0].innerHtml;
 
-    var type = ScheduleEntryType.Unknown;
-    if (entryTypeMapping.containsKey(typeString)) {
-      type = entryTypeMapping[typeString];
-    }
+    var type = entryTypeMapping[typeString] ?? ScheduleEntryType.Unknown;
 
     return type;
   }
@@ -175,7 +172,7 @@ class RaplaParsingUtils {
     return map;
   }
 
-  static DateTime _parseTime(String timeString, DateTime date) {
+  static DateTime? _parseTime(String timeString, DateTime date) {
     try {
       var time = DateFormat("HH:mm").parse(timeString.substring(0, 5));
       return DateTime(date.year, date.month, date.day, time.hour, time.minute);
@@ -200,7 +197,7 @@ class RaplaParsingUtils {
     // selected year in the date selector
     var comboBoxes = document.getElementsByTagName("select");
 
-    String year;
+    String? year;
     for (var box in comboBoxes) {
       if (box.attributes.containsKey("name") &&
           box.attributes["name"] == "year") {

@@ -3,8 +3,8 @@ import 'package:dhbwstudentapp/schedule/model/schedule_entry.dart';
 class ScheduleEntryAlignmentInformation {
   final ScheduleEntry entry;
 
-  double leftColumn;
-  double rightColumn;
+  double leftColumn = 0;
+  double rightColumn = 1;
 
   ScheduleEntryAlignmentInformation(this.entry);
 }
@@ -24,20 +24,33 @@ class ScheduleEntryAlignmentAlgorithm {
         .toList();
 
     events.sort((e1, e2) {
-      var result = e1.entry.start.compareTo(e2.entry.start);
+      final start1 = e1.entry.start;
+      final start2 = e2.entry.start;
+      if (start1 == null && start2 == null) return 0;
+      if (start1 == null) return 1;
+      if (start2 == null) return -1;
+      var result = start1.compareTo(start2);
 
       if (result == 0) {
-        result = e2.entry.end.compareTo(e1.entry.end);
+        final end1 = e1.entry.end;
+        final end2 = e2.entry.end;
+        if (end1 == null && end2 == null) return 0;
+        if (end1 == null) return 1;
+        if (end2 == null) return -1;
+        result = end2.compareTo(end1);
       }
       return result;
     });
 
     List<List<ScheduleEntryAlignmentInformation>> columns = [[]];
 
-    DateTime lastEventEnd;
+    DateTime? lastEventEnd;
 
     for (var event in events) {
-      if (!event.entry.start
+      final eventStart = event.entry.start;
+      if (eventStart == null) continue;
+
+      if (!eventStart
           .isBefore(lastEventEnd ?? DateTime.fromMillisecondsSinceEpoch(0))) {
         _packEvents(columns);
         columns.clear();
@@ -48,7 +61,7 @@ class ScheduleEntryAlignmentAlgorithm {
 
       // Try to put the event in one existing column.
       for (var column in columns) {
-        if (!_entriesCollide(column.last.entry, event.entry)) {
+        if (column.isEmpty || !_entriesCollide(column.last.entry, event.entry)) {
           column.add(event);
           placed = true;
           break;
@@ -60,8 +73,9 @@ class ScheduleEntryAlignmentAlgorithm {
         columns.add([event]);
       }
 
-      if (lastEventEnd == null || event.entry.end.isAfter(lastEventEnd)) {
-        lastEventEnd = event.entry.end;
+      final eventEnd = event.entry.end;
+      if (eventEnd != null && (lastEventEnd == null || eventEnd.isAfter(lastEventEnd))) {
+        lastEventEnd = eventEnd;
       }
     }
 
@@ -71,8 +85,14 @@ class ScheduleEntryAlignmentAlgorithm {
   }
 
   bool _entriesCollide(ScheduleEntry entry1, ScheduleEntry entry2) {
-    return entry1.start.isBefore(entry2.end) &&
-        entry2.start.isBefore(entry1.end);
+    final start1 = entry1.start;
+    final end1 = entry1.end;
+    final start2 = entry2.start;
+    final end2 = entry2.end;
+    if (start1 == null || end1 == null || start2 == null || end2 == null) {
+      return false;
+    }
+    return start1.isBefore(end2) && start2.isBefore(end1);
   }
 
   void _packEvents(List<List<ScheduleEntryAlignmentInformation>> columns) {

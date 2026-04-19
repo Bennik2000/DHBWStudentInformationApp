@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart';
-import 'package:ios_app_group/ios_app_group.dart';
+
+const _widgetChannel = MethodChannel('de.bennik2000.dhbwstudentapp/widget');
 
 Future<String> getDatabasePath(String databaseName) async {
   Directory documentsDirectory = await getApplicationDocumentsDirectory();
@@ -25,15 +27,22 @@ Future<String> _getiOSDatabasePathAndMigrate(
   // module. "Migration" means that the database at the old path gets
   // copied to the new path
 
-  var groupDirectory = await IosAppGroup.getAppGroupDirectory(
-    'group.de.bennik2000.dhbwstudentapp',
-  );
+  String groupDirectoryPath;
+  try {
+    groupDirectoryPath = await _widgetChannel.invokeMethod(
+      'getAppGroupDirectory',
+      'group.de.bennik2000.dhbwstudentapp',
+    );
+  } on PlatformException catch (_) {
+    return oldPath;
+  }
 
-  var newPath = join(groupDirectory.path, databaseName);
+  var newPath = join(groupDirectoryPath, databaseName);
 
   var migrateSuccess = await _migrateOldDatabase(oldPath, newPath);
 
   if (!migrateSuccess) {
+    // ignore: avoid_print
     print("Failed to migrate database");
   }
 

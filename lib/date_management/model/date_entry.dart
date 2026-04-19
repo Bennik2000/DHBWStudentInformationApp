@@ -1,11 +1,11 @@
 class DateEntry {
-  final String description;
-  final String year;
-  final String comment;
-  final String databaseName;
-  final DateTime start;
-  final DateTime end;
-  final String room;
+  final String? description;
+  final String? year;
+  final String? comment;
+  final String? databaseName;
+  final DateTime? start;
+  final DateTime? end;
+  final String? room;
 
   DateEntry({
     this.description,

@@ -9,17 +9,17 @@ typedef OnClearCredentials = Future<void> Function();
 typedef GetDoSaveCredentials = Future<bool> Function();
 
 class LoginForm extends StatefulWidget {
-  final OnLogin onLogin;
-  final OnLoadCredentials onLoadCredentials;
-  final OnSaveCredentials onSaveCredentials;
-  final OnClearCredentials onClearCredentials;
-  final GetDoSaveCredentials getDoSaveCredentials;
+  final OnLogin? onLogin;
+  final OnLoadCredentials? onLoadCredentials;
+  final OnSaveCredentials? onSaveCredentials;
+  final OnClearCredentials? onClearCredentials;
+  final GetDoSaveCredentials? getDoSaveCredentials;
 
-  final Widget title;
-  final String loginFailedText;
+  final Widget? title;
+  final String? loginFailedText;
 
   const LoginForm({
-    Key key,
+    Key? key,
     this.onLogin,
     this.title,
     this.loginFailedText,
@@ -42,14 +42,14 @@ class LoginForm extends StatefulWidget {
 }
 
 class _LoginFormState extends State<LoginForm> {
-  final OnLogin _onLogin;
-  final OnLoadCredentials _onLoadCredentials;
-  final OnSaveCredentials _onSaveCredentials;
-  final OnClearCredentials _onClearCredentials;
-  final GetDoSaveCredentials _getDoSaveCredentials;
-  final Widget _title;
+  final OnLogin? _onLogin;
+  final OnLoadCredentials? _onLoadCredentials;
+  final OnSaveCredentials? _onSaveCredentials;
+  final OnClearCredentials? _onClearCredentials;
+  final GetDoSaveCredentials? _getDoSaveCredentials;
+  final Widget? _title;
 
-  final String _loginFailedText;
+  final String? _loginFailedText;
 
   bool _storeCredentials = false;
   bool _loginFailed = false;
@@ -75,14 +75,14 @@ class _LoginFormState extends State<LoginForm> {
     super.initState();
 
     if (_onLoadCredentials != null && _getDoSaveCredentials != null) {
-      _getDoSaveCredentials().then((value) {
+      _getDoSaveCredentials!().then((value) {
         setState(() {
           _storeCredentials = value;
         });
 
-        _onLoadCredentials().then((value) {
-          _usernameEditingController.text = value.username;
-          _passwordEditingController.text = value.password;
+        _onLoadCredentials!().then((value) {
+          _usernameEditingController.text = value.username ?? '';
+          _passwordEditingController.text = value.password ?? '';
 
           if (mounted) {
             setState(() {});
@@ -101,7 +101,7 @@ class _LoginFormState extends State<LoginForm> {
         _title != null
             ? Padding(
                 padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
-                child: _title,
+                child: _title!,
               )
             : Container(),
         TextField(
@@ -130,9 +130,9 @@ class _LoginFormState extends State<LoginForm> {
             title: Text(
               L.of(context).dualisStoreCredentials,
             ),
-            onChanged: (bool value) {
+            onChanged: (bool? value) {
               setState(() {
-                _storeCredentials = value;
+                _storeCredentials = value ?? false;
               });
             },
             value: _storeCredentials,
@@ -166,7 +166,7 @@ class _LoginFormState extends State<LoginForm> {
     });
 
     if (!_storeCredentials && _onClearCredentials != null) {
-      await _onClearCredentials();
+      await _onClearCredentials!();
     }
 
     var credentials = Credentials(
@@ -174,10 +174,10 @@ class _LoginFormState extends State<LoginForm> {
       _passwordEditingController.text,
     );
 
-    bool loginSuccess = await _onLogin(credentials);
+    bool loginSuccess = await _onLogin!(credentials);
 
     if (loginSuccess && _storeCredentials && _onSaveCredentials != null) {
-      await _onSaveCredentials(credentials);
+      await _onSaveCredentials!(credentials);
     }
 
     setState(() {

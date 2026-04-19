@@ -31,24 +31,24 @@ class ExamResultsPage extends StatelessWidget {
                   Text(L.of(context).dualisExamResultsSemesterSelect),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 0, 0, 0),
-                    child: PropertyChangeConsumer(
+                    child: PropertyChangeConsumer<StudyGradesViewModel, String>(
                       properties: const [
                         "currentSemesterName",
                         "allSemesterNames",
                       ],
                       builder: (
                         BuildContext context,
-                        StudyGradesViewModel model,
-                        Set properties,
+                        StudyGradesViewModel? model,
+                        Set<String>? properties,
                       ) =>
-                          DropdownButton(
-                        onChanged: (value) => model.loadSemester(value),
-                        value: model.currentSemesterName,
-                        items: (model.allSemesterNames ?? [])
+                          DropdownButton<String>(
+                        onChanged: (value) => model?.loadSemester(value ?? ''),
+                        value: model?.currentSemesterName,
+                        items: (model?.allSemesterNames ?? [])
                             .map(
-                              (n) => DropdownMenuItem(
-                                child: Text(n),
+                              (n) => DropdownMenuItem<String>(
                                 value: n,
+                                child: Text(n),
                               ),
                             )
                             .toList(),

@@ -18,8 +18,8 @@ class WeeklySchedulePage extends StatefulWidget {
 }
 
 class _WeeklySchedulePageState extends State<WeeklySchedulePage> {
-  WeeklyScheduleViewModel viewModel;
-  Schedule schedule;
+  late WeeklyScheduleViewModel viewModel;
+  Schedule? schedule;
 
   _WeeklySchedulePageState();
 
@@ -40,7 +40,7 @@ class _WeeklySchedulePageState extends State<WeeklySchedulePage> {
               child: Text(
                   L.of(context).scheduleQueryFailedOpenInBrowser.toUpperCase()),
               onPressed: () {
-                launchUrl(Uri.parse(viewModel.scheduleUrl));
+                launchUrl(Uri.parse(viewModel.scheduleUrl ?? ''));
               },
             )
           ],
@@ -77,7 +77,7 @@ class _WeeklySchedulePageState extends State<WeeklySchedulePage> {
 
   @override
   Widget build(BuildContext context) {
-    viewModel = Provider.of<BaseViewModel>(context);
+    viewModel = Provider.of<BaseViewModel>(context) as WeeklyScheduleViewModel;
     viewModel.ensureUpdateNowTimerRunning();
 
     viewModel.setQueryFailedCallback(_showQueryFailedSnackBar);
@@ -106,12 +106,12 @@ class _WeeklySchedulePageState extends State<WeeklySchedulePage> {
                     children: <Widget>[
                       Padding(
                         padding: const EdgeInsets.all(8.0),
-                        child: PropertyChangeConsumer(
+                        child: PropertyChangeConsumer<WeeklyScheduleViewModel, String>(
                           properties: const ["weekSchedule", "now"],
                           builder: (BuildContext context,
-                              WeeklyScheduleViewModel model, Set properties) {
+                              WeeklyScheduleViewModel? model, Set<String>? properties) {
                             return PageTransitionSwitcher(
-                              reverse: !model.didUpdateScheduleIntoFuture,
+                              reverse: !(model?.didUpdateScheduleIntoFuture ?? false),
                               duration: const Duration(milliseconds: 300),
                               transitionBuilder: (Widget child,
                                       Animation<double> animation,
@@ -125,29 +125,31 @@ class _WeeklySchedulePageState extends State<WeeklySchedulePage> {
                               ),
                               child: ScheduleWidget(
                                 key: ValueKey(
-                                  model.currentDateStart.toIso8601String(),
+                                  model?.currentDateStart.toIso8601String(),
                                 ),
-                                schedule: model.weekSchedule,
-                                displayStart: model.clippedDateStart ??
-                                    model.currentDateStart,
-                                displayEnd: model.clippedDateEnd ??
-                                    model.currentDateEnd,
+                                schedule: model?.weekSchedule,
+                                displayStart: model?.clippedDateStart ??
+                                    model?.currentDateStart ??
+                                    DateTime.now(),
+                                displayEnd: model?.clippedDateEnd ??
+                                    model?.currentDateEnd ??
+                                    DateTime.now(),
                                 onScheduleEntryTap: (entry) {
                                   _onScheduleEntryTap(context, entry);
                                 },
-                                now: model.now,
-                                displayEndHour: model.displayEndHour,
-                                displayStartHour: model.displayStartHour,
+                                now: model?.now ?? DateTime.now(),
+                                displayEndHour: model?.displayEndHour ?? 20,
+                                displayStartHour: model?.displayStartHour ?? 8,
                               ),
                             );
                           },
                         ),
                       ),
-                      PropertyChangeConsumer(
+                      PropertyChangeConsumer<WeeklyScheduleViewModel, String>(
                         properties: const ["isUpdating"],
                         builder: (BuildContext context,
-                            WeeklyScheduleViewModel model, Set properties) {
-                          return model.isUpdating
+                            WeeklyScheduleViewModel? model, Set<String>? properties) {
+                          return (model?.isUpdating ?? false)
                               ? const LinearProgressIndicator()
                               : Container();
                         },
@@ -185,14 +187,14 @@ class _WeeklySchedulePageState extends State<WeeklySchedulePage> {
   }
 
   Widget buildErrorDisplay(BuildContext context) {
-    return PropertyChangeConsumer(
+    return PropertyChangeConsumer<WeeklyScheduleViewModel, String>(
       properties: const [
         "updateFailed",
       ],
-      builder: (BuildContext context, WeeklyScheduleViewModel model,
-              Set properties) =>
+      builder: (BuildContext context, WeeklyScheduleViewModel? model,
+              Set<String>? properties) =>
           ErrorDisplay(
-        show: model.updateFailed,
+        show: model?.updateFailed ?? false,
       ),
     );
   }

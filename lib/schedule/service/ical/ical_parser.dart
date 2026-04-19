@@ -34,7 +34,7 @@ class IcalParser {
     List<ScheduleEntry> entries = [];
 
     for (var match in matches) {
-      var entry = _parseEntry(match.group(1));
+      var entry = _parseEntry(match.group(1) ?? "");
       entries.add(entry);
     }
 
@@ -53,7 +53,11 @@ class IcalParser {
     Map<String, String> properties = {};
 
     for (var property in allProperties) {
-      properties[property.group(1)] = property.group(3);
+      final key = property.group(1);
+      final value = property.group(3);
+      if (key != null && value != null) {
+        properties[key] = value;
+      }
     }
 
     return ScheduleEntry(
@@ -67,7 +71,7 @@ class IcalParser {
     );
   }
 
-  DateTime _parseDate(String date) {
+  DateTime? _parseDate(String? date) {
     var match = RegExp(
       dateTimeRegex,
       unicode: true,
@@ -78,12 +82,12 @@ class IcalParser {
     }
 
     return DateTime(
-      int.tryParse(match.group(1)),
-      int.tryParse(match.group(2)),
-      int.tryParse(match.group(3)),
-      int.tryParse(match.group(4)),
-      int.tryParse(match.group(5)),
-      int.tryParse(match.group(6)),
+      int.tryParse(match.group(1) ?? '') ?? 0,
+      int.tryParse(match.group(2) ?? '') ?? 1,
+      int.tryParse(match.group(3) ?? '') ?? 1,
+      int.tryParse(match.group(4) ?? '') ?? 0,
+      int.tryParse(match.group(5) ?? '') ?? 0,
+      int.tryParse(match.group(6) ?? '') ?? 0,
     );
   }
 }

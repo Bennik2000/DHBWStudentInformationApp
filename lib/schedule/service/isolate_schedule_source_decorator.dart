@@ -11,24 +11,24 @@ import 'package:dhbwstudentapp/schedule/service/schedule_source.dart';
 class IsolateScheduleSourceDecorator extends ScheduleSource {
   final ScheduleSource _scheduleSource;
 
-  Stream _isolateToMain;
-  Isolate _isolate;
-  SendPort _sendPort;
+  Stream? _isolateToMain;
+  Isolate? _isolate;
+  SendPort? _sendPort;
 
   IsolateScheduleSourceDecorator(this._scheduleSource);
 
   @override
   Future<ScheduleQueryResult> querySchedule(DateTime from, DateTime to,
-      [CancellationToken cancellationToken]) async {
+      [CancellationToken? cancellationToken]) async {
     await _initializeIsolate();
 
     // Use the cancellation token to send a cancel message.
     // The isolate then uses a new instance to cancel the request
-    cancellationToken.setCancellationCallback(() {
-      _sendPort.send({"type": "cancel"});
+    cancellationToken?.setCancellationCallback(() {
+      _sendPort?.send({"type": "cancel"});
     });
 
-    _sendPort.send({
+    _sendPort?.send({
       "type": "execute",
       "source": _scheduleSource,
       "from": from,
@@ -37,16 +37,16 @@ class IsolateScheduleSourceDecorator extends ScheduleSource {
 
     final completer = Completer<ScheduleQueryResult>();
 
-    ScheduleQueryFailedException potentialException;
+    ScheduleQueryFailedException? potentialException;
 
-    final subscription = _isolateToMain.listen((result) {
-      cancellationToken.setCancellationCallback(null);
+    final subscription = _isolateToMain!.listen((result) {
+      cancellationToken?.setCancellationCallback(null);
 
       if (result != null && !(result is ScheduleQueryResult)) {
         potentialException = ScheduleQueryFailedException(result);
-        completer.complete(null);
+        completer.complete(ScheduleQueryResult.fromEmpty());
       } else {
-        completer.complete(result);
+        completer.complete(result as ScheduleQueryResult);
       }
     });
 
@@ -55,7 +55,7 @@ class IsolateScheduleSourceDecorator extends ScheduleSource {
     subscription.cancel();
 
     if (potentialException != null) {
-      throw potentialException;
+      throw potentialException!;
     }
 
     return result;
@@ -84,7 +84,7 @@ void scheduleSourceIsolateEntryPoint(SendPort sendPort) async {
   var port = ReceivePort();
   sendPort.send(port.sendPort);
 
-  CancellationToken token;
+  CancellationToken? token;
 
   await for (var message in port) {
     if (message["type"] == "execute") {

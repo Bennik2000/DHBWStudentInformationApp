@@ -19,9 +19,7 @@ class NotificationApi {
       'outline_event_note_24',
     );
 
-    var initializationSettingsIOS = IOSInitializationSettings(
-      onDidReceiveLocalNotification: onDidReceiveLocalNotification,
-    );
+    var initializationSettingsIOS = const DarwinInitializationSettings();
 
     var initializationSettings = InitializationSettings(
       android: initializationSettingsAndroid,
@@ -30,15 +28,15 @@ class NotificationApi {
 
     await _localNotificationsPlugin.initialize(
       initializationSettings,
-      onSelectNotification: selectNotification,
+      onDidReceiveNotificationResponse: (NotificationResponse details) {},
     );
   }
 
   ///
   /// Show a notification with the given title and message
   ///
-  Future showNotification(String title, String message, [int id]) async {
-    var androidPlatformChannelSpecifics = AndroidNotificationDetails(
+  Future showNotification(String title, String message, [int? id]) async {
+    var androidPlatformChannelSpecifics = const AndroidNotificationDetails(
       'Notifications',
       'Notifications',
       channelDescription: 'This is the main notification channel',
@@ -54,7 +52,7 @@ class NotificationApi {
       ticker: 'ticker',
     );
 
-    var iOSPlatformChannelSpecifics = const IOSNotificationDetails();
+    var iOSPlatformChannelSpecifics = const DarwinNotificationDetails();
 
     var platformChannelSpecifics = NotificationDetails(
       android: androidPlatformChannelSpecifics,
@@ -70,12 +68,6 @@ class NotificationApi {
       payload: "",
     );
   }
-
-  Future onDidReceiveLocalNotification(
-          int id, String title, String body, String payload) =>
-      Future.value();
-
-  Future selectNotification(String payload) => Future.value();
 }
 
 ///
@@ -83,7 +75,8 @@ class NotificationApi {
 ///
 class VoidNotificationApi implements NotificationApi {
   @override
-  FlutterLocalNotificationsPlugin get _localNotificationsPlugin => null;
+  FlutterLocalNotificationsPlugin get _localNotificationsPlugin =>
+      FlutterLocalNotificationsPlugin();
 
   @override
   Future<void> initialize() {
@@ -91,18 +84,7 @@ class VoidNotificationApi implements NotificationApi {
   }
 
   @override
-  Future onDidReceiveLocalNotification(
-      int id, String title, String body, String payload) {
-    return Future.value();
-  }
-
-  @override
-  Future selectNotification(String payload) {
-    return Future.value();
-  }
-
-  @override
-  Future showNotification(String title, String message, [int id]) {
+  Future showNotification(String title, String message, [int? id]) {
     return Future.value();
   }
 }
