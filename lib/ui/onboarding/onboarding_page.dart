@@ -102,7 +102,7 @@ class _OnboardingPageState extends State<OnboardingPage>
 
   Widget _buildActiveOnboardingPage(OnboardingViewModel model) {
     var currentStep = model.pages[model.currentStep];
-    var contentWidget = currentStep.buildContent(context);
+    var contentWidget = currentStep?.buildContent(context) ?? const SizedBox.shrink();
 
     Widget body = Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),

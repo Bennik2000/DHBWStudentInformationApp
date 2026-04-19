@@ -26,7 +26,7 @@ class _DualisLoginCredentialsPageState
   Widget build(BuildContext context) {
     return PropertyChangeConsumer<OnboardingStepViewModel, String>(
       builder:
-          (BuildContext context, OnboardingStepViewModel base, Set<Object> _) {
+          (BuildContext context, OnboardingStepViewModel? base, Set<String>? _) {
         var viewModel = base as DualisLoginViewModel;
 
         if (_usernameEditingController.text != viewModel.username) {
@@ -73,7 +73,7 @@ class _DualisLoginCredentialsPageState
                     ? Text(
                         L.of(context).onboardingDualisWrongCredentials,
                         textAlign: TextAlign.start,
-                        style: TextStyle(color: Theme.of(context).errorColor),
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
                       )
                     : Container(),
               ),

@@ -6,15 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:property_change_notifier/property_change_notifier.dart';
 
 class SelectSourcePage extends StatelessWidget {
-  const SelectSourcePage({Key key}) : super(key: key);
+  const SelectSourcePage({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return PropertyChangeConsumer<OnboardingStepViewModel, String>(
       builder: (
         BuildContext context,
-        OnboardingStepViewModel model,
-        Set<Object> _,
+        OnboardingStepViewModel? model,
+        Set<String>? _,
       ) {
         var viewModel = model as SelectSourceViewModel;
         return Column(
@@ -98,7 +98,7 @@ class SelectSourcePage extends StatelessWidget {
       String title) {
     return RadioListTile(
       value: type, //model.useDualis,
-      onChanged: viewModel.setScheduleSourceType,
+      onChanged: (v) { if (v != null) viewModel.setScheduleSourceType(v); },
       title: Text(title),
       groupValue: viewModel.scheduleSourceType,
     );

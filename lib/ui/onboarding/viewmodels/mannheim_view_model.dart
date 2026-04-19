@@ -54,6 +54,6 @@ class MannheimViewModel extends OnboardingStepViewModel {
 
   @override
   Future<void> save() async {
-    await _scheduleSourceProvider.setupForMannheim(selectedCourse);
+    await _scheduleSourceProvider.setupForMannheim(selectedCourse!);
   }
 }

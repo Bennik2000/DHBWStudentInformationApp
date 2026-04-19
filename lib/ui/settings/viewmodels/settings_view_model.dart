@@ -34,9 +34,9 @@ class SettingsViewModel extends BaseViewModel {
 
   bool get isCalendarSyncEnabled => _isCalendarSyncEnabled;
 
-  PurchaseStateEnum _widgetPurchaseState;
+  PurchaseStateEnum? _widgetPurchaseState;
 
-  PurchaseStateEnum get widgetPurchaseState => _widgetPurchaseState;
+  PurchaseStateEnum? get widgetPurchaseState => _widgetPurchaseState;
 
   bool _areWidgetsSupported = false;
 
@@ -71,7 +71,7 @@ class SettingsViewModel extends BaseViewModel {
     );
   }
 
-  void _widgetPurchaseCallback(String id, PurchaseResultEnum result) {
+  void _widgetPurchaseCallback(String? id, PurchaseResultEnum result) {
     if (result == PurchaseResultEnum.Success) {
       _widgetPurchaseState = PurchaseStateEnum.Purchased;
     }

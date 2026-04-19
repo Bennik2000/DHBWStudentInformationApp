@@ -24,7 +24,7 @@ class SelectSourceViewModel extends OnboardingStepViewModel {
     await _preferencesProvider.setScheduleSourceType(scheduleSourceType.index);
   }
 
-  String nextStep() {
+  String? nextStep() {
     switch (_scheduleSourceType) {
       case ScheduleSourceType.Rapla:
         return "rapla";

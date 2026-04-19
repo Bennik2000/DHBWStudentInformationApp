@@ -14,7 +14,7 @@ class DonateListTile extends StatefulWidget {
 class _DonateListTileState extends State<DonateListTile> {
   final InAppPurchaseManager inAppPurchaseManager;
 
-  SettingsViewModel model;
+  late SettingsViewModel model;
 
   bool isPurchasing = false;
 
@@ -34,7 +34,7 @@ class _DonateListTileState extends State<DonateListTile> {
     inAppPurchaseManager.removePurchaseCallback(null, purchaseCallback);
   }
 
-  void purchaseCallback(String productId, PurchaseResultEnum result) {
+  void purchaseCallback(String? productId, PurchaseResultEnum result) {
     if (!mounted) return;
 
     setState(() {
@@ -49,7 +49,7 @@ class _DonateListTileState extends State<DonateListTile> {
       properties: const [
         "didPurchaseWidget",
       ],
-    ).value;
+    )!.value;
 
     if (model.widgetPurchaseState == null) {
       return Padding(

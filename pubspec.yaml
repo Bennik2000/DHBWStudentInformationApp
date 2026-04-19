@@ -26,21 +26,20 @@ dependencies:
   intl: ^0.20.0
   html: ^0.15.0
   http: ^1.2.0
-  sqflite: ^2.0.2+1
-  path_provider: ^2.0.9
+  sqflite: ^2.3.0
+  path_provider: ^2.1.2
   provider: ^6.0.2
   property_change_notifier: ^0.3.0
   http_client_helper: ^3.0.0
-  shared_preferences: ^2.0.13
-  url_launcher: ^6.1.0
+  shared_preferences: ^2.2.0
+  url_launcher: ^6.2.0
   kiwi: ^4.0.2
   flutter_local_notifications: ^18.0.0 # BREAKING CHANGES HERE!
-  workmanager: ^0.5.0
+  workmanager: ^0.6.0
   universal_html: ^2.2.2
   firebase_core: ^3.0.0
   firebase_analytics: ^11.0.0
   firebase_crashlytics: ^4.0.0
-  launch_review: ^3.0.1
   flutter_secure_storage: ^5.0.2
   animations: ^2.0.2
   flutter_native_splash: ^2.1.6
@@ -55,6 +54,10 @@ dev_dependencies:
 
   test: any
 
+dependency_overrides:
+  win32: ^6.0.0
+  path_provider_windows: ^2.3.0
+  shared_preferences_android: ^2.3.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

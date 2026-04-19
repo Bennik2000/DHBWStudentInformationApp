@@ -51,7 +51,7 @@ class SelectMannheimCourseWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return PropertyChangeConsumer<OnboardingStepViewModel, String>(
       builder:
-          (BuildContext context, OnboardingStepViewModel model, Set<Object> _) {
+          (BuildContext context, OnboardingStepViewModel? model, Set<String>? _) {
         var viewModel = model as MannheimViewModel;
 
         switch (viewModel.loadingState) {
@@ -89,7 +89,7 @@ class SelectMannheimCourseWidget extends StatelessWidget {
     int index,
     BuildContext context,
   ) {
-    var isSelected = viewModel.selectedCourse == viewModel.courses[index];
+    var isSelected = viewModel.selectedCourse == viewModel.courses![index];
 
     return ListTile(
       trailing: isSelected
@@ -99,15 +99,15 @@ class SelectMannheimCourseWidget extends StatelessWidget {
             )
           : null,
       title: Text(
-        viewModel.courses[index].name,
+        viewModel.courses![index].name,
         style: isSelected
             ? TextStyle(
                 color: Theme.of(context).colorScheme.secondary,
               )
             : null,
       ),
-      subtitle: Text(viewModel.courses[index].title),
-      onTap: () => viewModel.setSelectedCourse(viewModel.courses[index]),
+      subtitle: Text(viewModel.courses![index].title),
+      onTap: () => viewModel.setSelectedCourse(viewModel.courses![index]),
     );
   }
 

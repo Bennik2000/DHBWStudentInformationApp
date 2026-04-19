@@ -15,7 +15,7 @@ import 'package:provider/provider.dart';
 ///
 class PagerWidget extends StatefulWidget {
   final List<PageDefinition> pages;
-  final String pagesId;
+  final String? pagesId;
 
   const PagerWidget({Key? key, required this.pages, this.pagesId})
       : super(key: key);
@@ -27,7 +27,7 @@ class PagerWidget extends StatefulWidget {
 class _PagerWidgetState extends State<PagerWidget> {
   final PreferencesProvider preferencesProvider = KiwiContainer().resolve();
 
-  final String pagesId;
+  final String? pagesId;
   final List<PageDefinition> pages;
   int _currentPage = 0;
 

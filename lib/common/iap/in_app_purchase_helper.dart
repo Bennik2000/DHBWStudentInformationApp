@@ -53,7 +53,13 @@ class InAppPurchaseHelper {
         FlutterInappPurchase.instance.purchaseUpdated.listen(_completePurchase);
 
     _purchaseErrorSubscription =
-        FlutterInappPurchase.instance.purchaseError.listen((event) => _onPurchaseError(event));
+        FlutterInappPurchase.instance.purchaseError.listen((event) {
+      if (event == null) return;
+      print("Failed to purchase:");
+      print(event.message);
+      print(event.debugMessage);
+      _purchaseCallback?.call(null, PurchaseResultEnum.Error);
+    });
 
     print("In app purchases initialized");
 
@@ -229,15 +235,6 @@ class InAppPurchaseHelper {
     print("Found ${purchasedItems.length} pending purchases");
 
     purchasedItems.forEach(_completePurchase);
-  }
-
-  void _onPurchaseError(PurchaseResult? event) {
-    if (event == null) return;
-    print("Failed to purchase:");
-    print(event.message);
-    print(event.debugMessage);
-
-    _purchaseCallback?.call(null, PurchaseResultEnum.Error);
   }
 
   bool _isConsumable(String id) {

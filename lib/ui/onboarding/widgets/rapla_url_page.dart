@@ -40,8 +40,8 @@ class _RaplaUrlPageState extends State<RaplaUrlPage> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(0, 32, 0, 0),
             child: PropertyChangeConsumer<OnboardingStepViewModel, String>(
-              builder: (BuildContext context, OnboardingStepViewModel model,
-                  Set<Object> _) {
+              builder: (BuildContext context, OnboardingStepViewModel? model,
+                  Set<String>? _) {
                 var viewModel = model as RaplaUrlViewModel;
 
                 if (_urlTextController.text != viewModel.raplaUrl)

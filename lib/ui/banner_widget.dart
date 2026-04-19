@@ -37,7 +37,7 @@ class BannerWidget extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(0, 12, 0, 0),
                         child: TextButton(
-                          child: Text(buttonText),
+                          child: Text(buttonText!),
                           onPressed: onButtonTap,
                         ),
                       ),

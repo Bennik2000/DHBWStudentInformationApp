@@ -24,11 +24,11 @@ class SelectThemeDialog {
       title: Text(L.of(context).selectThemeDialogTitle),
       content: PropertyChangeProvider<RootViewModel, String>(
         value: _rootViewModel,
-        child: PropertyChangeConsumer(
+        child: PropertyChangeConsumer<RootViewModel, String>(
           properties: const [
             "appTheme",
           ],
-          builder: (BuildContext context, RootViewModel model, Set properties) {
+          builder: (BuildContext context, RootViewModel? model, Set<String>? properties) {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -36,19 +36,19 @@ class SelectThemeDialog {
                   title: Text(L.of(context).selectThemeLight),
                   value: AppTheme.Light,
                   groupValue: _rootViewModel.appTheme,
-                  onChanged: (v) => _rootViewModel.setAppTheme(v),
+                  onChanged: (v) { if (v != null) _rootViewModel.setAppTheme(v); },
                 ),
                 RadioListTile(
                   title: Text(L.of(context).selectThemeDark),
                   value: AppTheme.Dark,
                   groupValue: _rootViewModel.appTheme,
-                  onChanged: (v) => _rootViewModel.setAppTheme(v),
+                  onChanged: (v) { if (v != null) _rootViewModel.setAppTheme(v); },
                 ),
                 RadioListTile(
                   title: Text(L.of(context).selectThemeSystem),
                   value: AppTheme.System,
                   groupValue: _rootViewModel.appTheme,
-                  onChanged: (v) => _rootViewModel.setAppTheme(v),
+                  onChanged: (v) { if (v != null) _rootViewModel.setAppTheme(v); },
                 ),
               ],
             );

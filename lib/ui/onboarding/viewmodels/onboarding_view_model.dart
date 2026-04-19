@@ -32,7 +32,7 @@ class OnboardingViewModel extends BaseViewModel {
 
   String get currentStep => steps[_stepIndex];
 
-  bool get currentPageValid => pages[currentStep].viewModel().isValid;
+  bool get currentPageValid => pages[currentStep]?.viewModel().isValid ?? false;
   bool get isLastStep => _stepIndex >= steps.length - 1;
 
   get onboardingSteps => steps.length;
@@ -96,7 +96,7 @@ class OnboardingViewModel extends BaseViewModel {
 
   Future<void> finishOnboarding() async {
     for (var step in stepsBackstack.keys) {
-      await pages[step].viewModel().save();
+      await pages[step]?.viewModel().save();
     }
 
     _onboardingFinished?.call();
