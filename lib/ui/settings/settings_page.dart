@@ -176,7 +176,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   List<Widget> buildNotificationSettings(BuildContext context) {
-    WorkSchedulerService? service = KiwiContainer().resolve();
+    WorkSchedulerService? service = KiwiContainer().resolve<WorkSchedulerService>();
     if (service?.isSchedulingAvailable() ?? false) {
       return [
         TitleListTile(title: L.of(context).settingsNotificationsTitle),
