@@ -18,11 +18,11 @@ class WeeklyScheduleViewModel extends BaseViewModel {
   final ScheduleProvider scheduleProvider;
   final ScheduleSourceProvider scheduleSourceProvider;
 
-  late DateTime currentDateStart;
-  late DateTime currentDateEnd;
+  DateTime currentDateStart = DateTime.now();
+  DateTime currentDateEnd = DateTime.now();
 
-  late DateTime clippedDateStart;
-  late DateTime clippedDateEnd;
+  DateTime clippedDateStart = DateTime.now();
+  DateTime clippedDateEnd = DateTime.now();
 
   bool didUpdateScheduleIntoFuture = true;
 
@@ -49,8 +49,8 @@ class WeeklyScheduleViewModel extends BaseViewModel {
 
   final CancelableMutex _updateMutex = CancelableMutex();
 
-  late DateTime lastRequestedStart;
-  late DateTime lastRequestedEnd;
+  DateTime lastRequestedStart = DateTime.now();
+  DateTime lastRequestedEnd = DateTime.now();
 
   WeeklyScheduleViewModel(
     this.scheduleProvider,
@@ -82,7 +82,7 @@ class WeeklyScheduleViewModel extends BaseViewModel {
 
   void _setSchedule(Schedule? schedule, DateTime start, DateTime end) {
     weekSchedule = schedule;
-    didUpdateScheduleIntoFuture = currentDateStart?.isBefore(start) ?? true;
+    didUpdateScheduleIntoFuture = currentDateStart.isBefore(start);
     currentDateStart = start;
     currentDateEnd = end;
 

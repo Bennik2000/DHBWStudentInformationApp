@@ -160,7 +160,7 @@ class StudyOverviewPage extends StatelessWidget {
           cells: <DataCell>[
             DataCell(Text(module.name)),
             DataCell(Text(module.credits)),
-            DataCell(Text(module.finalGrade)),
+            DataCell(Text(module.grade)),
             DataCell(GradeStateIcon(state: module.state)),
           ],
         ),
