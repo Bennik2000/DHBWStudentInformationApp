@@ -144,6 +144,9 @@ class _SettingsPageState extends State<SettingsPage> {
             await showDialog(
                 context: context,
                 builder: (BuildContext context) => AlertDialog(
+                      backgroundColor: Theme.of(context).colorScheme.surface,
+                      titleTextStyle: Theme.of(context).textTheme.titleLarge,
+                      contentTextStyle: Theme.of(context).textTheme.bodyMedium,
                       title: Text(
                           L.of(context).dialogTitleCalendarAccessNotGranted),
                       content:

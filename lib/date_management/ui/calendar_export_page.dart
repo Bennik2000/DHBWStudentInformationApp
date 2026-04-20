@@ -195,46 +195,41 @@ class _CalendarExportPageState extends State<CalendarExportPage> {
           viewModel?.isExporting ?? false
               ? const Padding(
                   padding: EdgeInsets.fromLTRB(8, 8, 8, 15),
-                  child: SizedBox(
+                  child: Center(
+                    child: SizedBox(
                       height: 32,
                       width: 32,
-                      child: CircularProgressIndicator()),
-                )
-              : Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 10),
-                  child: ListTile(
-                    tileColor: (viewModel?.canExport ?? false)
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.surfaceContainerHighest,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                      child: CircularProgressIndicator(),
                     ),
-                    title: Text(
-                      this.isCalendarSyncWidget
-                          ? L.of(context).calendarSyncPageBeginSync.toUpperCase()
-                          : L.of(context).dateManagementExportToCalendarConfirm.toUpperCase(),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: (viewModel?.canExport ?? false)
-                            ? Colors.white
-                            : Theme.of(context).disabledColor,
-                      ),
-                    ),
-                    onTap: (viewModel?.canExport ?? false)
-                        ? () async {
-                            if (this.isCalendarSyncWidget) {
-                              var preferencesProvider =
-                                  KiwiContainer().resolve<PreferencesProvider>();
-                              preferencesProvider
-                                  .setSelectedCalendar(viewModel?.selectedCalendar);
-                              preferencesProvider.setIsCalendarSyncEnabled(true);
-                            }
-                            await viewModel?.export();
-                            Navigator.of(context).pop();
-                          }
-                        : null,
                   ),
+                )
+              : ListTile(
+                  enabled: viewModel?.canExport ?? false,
+                  title: Text(
+                    this.isCalendarSyncWidget
+                        ? L.of(context).calendarSyncPageBeginSync.toUpperCase()
+                        : L.of(context).dateManagementExportToCalendarConfirm.toUpperCase(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: (viewModel?.canExport ?? false)
+                          ? ColorPalettes.main
+                          : Theme.of(context).disabledColor,
+                      fontSize: 14,
+                    ),
+                  ),
+                  onTap: (viewModel?.canExport ?? false)
+                      ? () async {
+                          if (this.isCalendarSyncWidget) {
+                            var preferencesProvider =
+                                KiwiContainer().resolve<PreferencesProvider>();
+                            preferencesProvider
+                                .setSelectedCalendar(viewModel?.selectedCalendar);
+                            preferencesProvider.setIsCalendarSyncEnabled(true);
+                          }
+                          await viewModel?.export();
+                          Navigator.of(context).pop();
+                        }
+                      : null,
                 ),
     );
   }
