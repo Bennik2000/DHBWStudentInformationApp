@@ -1,3 +1,4 @@
+import 'package:dhbwstudentapp/common/data/preferences/app_theme_enum.dart';
 import 'package:dhbwstudentapp/common/i18n/localizations.dart';
 import 'package:dhbwstudentapp/common/logging/analytics.dart';
 import 'package:dhbwstudentapp/common/ui/colors.dart';
@@ -39,7 +40,13 @@ class _RootPageState extends State<RootPage> {
         properties: const ["appTheme", "isOnboarding"],
         builder: (BuildContext context, RootViewModel? model, Set<String>? properties) =>
             MaterialApp(
-          theme: ColorPalettes.buildTheme(model?.appTheme ?? rootViewModel.appTheme),
+          theme: ColorPalettes.buildTheme(AppTheme.Light),
+          darkTheme: ColorPalettes.buildTheme(AppTheme.Dark),
+          themeMode: {
+            AppTheme.Light: ThemeMode.light,
+            AppTheme.Dark: ThemeMode.dark,
+            AppTheme.System: ThemeMode.system,
+          }[model?.appTheme ?? rootViewModel.appTheme] ?? ThemeMode.system,
           initialRoute: rootViewModel.isOnboarding ? "onboarding" : "main",
           navigatorKey: NavigatorKey.rootKey,
           navigatorObservers: [rootNavigationObserver],

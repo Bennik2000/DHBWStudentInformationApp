@@ -81,10 +81,11 @@ class ColorPalettes {
 
     var themeData = ThemeData(
       brightness: brightness,
-      colorScheme:
-          ColorScheme.fromSwatch(primarySwatch: ColorPalettes.main).copyWith(
-        secondary: ColorPalettes.main[500],
+      colorScheme: ColorScheme.fromSwatch(
+        primarySwatch: ColorPalettes.main,
         brightness: brightness,
+      ).copyWith(
+        secondary: ColorPalettes.main[500],
       ),
     );
 
