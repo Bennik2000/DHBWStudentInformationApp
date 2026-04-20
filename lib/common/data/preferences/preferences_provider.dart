@@ -93,7 +93,7 @@ class PreferencesProvider {
     await _preferencesAccess.set(IsFirstStartKey, isFirstStart);
   }
 
-  Future<String> getLastUsedLanguageCode() async {
+  Future<String?> getLastUsedLanguageCode() async {
     return await _preferencesAccess.get<String>(LastUsedLanguageCode);
   }
 
@@ -150,7 +150,7 @@ class PreferencesProvider {
     await _preferencesAccess.set(DualisStoreCredentials, value);
   }
 
-  Future<String> getLastViewedSemester() async {
+  Future<String?> getLastViewedSemester() async {
     return await _preferencesAccess.get<String>(LastViewedSemester);
   }
 
@@ -158,7 +158,7 @@ class PreferencesProvider {
     await _preferencesAccess.set(LastViewedSemester, lastViewedSemester);
   }
 
-  Future<String> getLastViewedDateEntryDatabase() async {
+  Future<String?> getLastViewedDateEntryDatabase() async {
     return await _preferencesAccess.get<String>(LastViewedDateEntryDatabase);
   }
 
@@ -166,7 +166,7 @@ class PreferencesProvider {
     await _preferencesAccess.set<String>(LastViewedDateEntryDatabase, value);
   }
 
-  Future<String> getLastViewedDateEntryYear() async {
+  Future<String?> getLastViewedDateEntryYear() async {
     return await _preferencesAccess.get<String>(LastViewedDateEntryYear);
   }
 
@@ -182,7 +182,7 @@ class PreferencesProvider {
     await _preferencesAccess.set<int>(ScheduleSourceType, value);
   }
 
-  Future<String> getIcalUrl() {
+  Future<String?> getIcalUrl() {
     return _preferencesAccess.get(ScheduleIcalUrl);
   }
 
@@ -190,7 +190,7 @@ class PreferencesProvider {
     return _preferencesAccess.set(ScheduleIcalUrl, url);
   }
 
-  Future<String> getMannheimScheduleId() {
+  Future<String?> getMannheimScheduleId() {
     return _preferencesAccess.get(MannheimScheduleId);
   }
 
@@ -227,7 +227,7 @@ class PreferencesProvider {
     return _preferencesAccess.set(key, value);
   }
 
-  Future<T> get<T>(String key) async {
+  Future<T?> get<T>(String key) async {
     return _preferencesAccess.get(key);
   }
 

@@ -22,7 +22,7 @@ class PreferencesAccess {
     throw InvalidValueTypeException(T);
   }
 
-  Future<T> get<T>(String key) async {
+  Future<T?> get<T>(String key) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
     T? value;
@@ -42,7 +42,7 @@ class PreferencesAccess {
         break;
     }
 
-    return value as T;
+    return value;
   }
 }
 
