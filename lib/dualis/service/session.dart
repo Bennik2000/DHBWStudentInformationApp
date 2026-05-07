@@ -15,9 +15,9 @@ class Session {
   ///
   /// Execute a GET request and return the result body as string
   ///
-  Future<String> get(
+  Future<String?> get(
     String url, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     var response = await rawGet(url, cancellationToken);
 
@@ -32,11 +32,11 @@ class Session {
     }
   }
 
-  Future<Response> rawGet(
+  Future<Response?> rawGet(
     String url, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
-    if (cancellationToken == null) cancellationToken = CancellationToken();
+    cancellationToken ??= CancellationToken();
 
     var requestCancellationToken = http.CancellationToken();
 
@@ -56,7 +56,7 @@ class Session {
       if (response == null && !requestCancellationToken.isCanceled)
         throw ServiceRequestFailed("Http request failed!");
 
-      _updateCookie(response);
+      if (response != null) _updateCookie(response);
 
       return response;
     } on http.OperationCanceledError catch (_) {
@@ -73,10 +73,10 @@ class Session {
   ///
   /// Execute a POST request and return the result body as string
   ///
-  Future<String> post(
+  Future<String?> post(
     String url,
     dynamic data, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     var response = await rawPost(url, data, cancellationToken);
 
@@ -91,12 +91,12 @@ class Session {
     }
   }
 
-  Future<Response> rawPost(
+  Future<Response?> rawPost(
     String url,
     dynamic data, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
-    if (cancellationToken == null) cancellationToken = CancellationToken();
+    cancellationToken ??= CancellationToken();
     var requestCancellationToken = http.CancellationToken();
 
     try {
@@ -114,7 +114,7 @@ class Session {
       if (response == null && !requestCancellationToken.isCanceled)
         throw ServiceRequestFailed("Http request failed!");
 
-      _updateCookie(response);
+      if (response != null) _updateCookie(response);
 
       return response;
     } on http.OperationCanceledError catch (_) {
@@ -129,7 +129,7 @@ class Session {
   }
 
   void _updateCookie(Response response) {
-    String rawCookie = response.headers['set-cookie'];
+    String? rawCookie = response.headers['set-cookie'];
     if (rawCookie != null) {
       int index = rawCookie.indexOf(';');
 

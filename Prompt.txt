@@ -1,0 +1,207 @@
+## CONTEXT: Getting the DHBWStudentInformationApp APK build working
+
+This is a Flutter app being upgraded from Dart 2 (pre-null-safety) to Dart 3 / Flutter 3.41.6.
+The Gradle build succeeds. There are **111 remaining Dart compile errors** to fix before `flutter build apk --debug` will succeed.
+
+Run `flutter analyze 2>&1 | grep "^  error"` to see them at any time.
+
+---
+
+## WHAT HAS ALREADY BEEN DONE
+
+- SDK constraint updated to `>=3.0.0 <4.0.0`
+- Android build fully migrated: Gradle 8.9, AGP 8.6.0, Kotlin 2.1.0, compileSdk/targetSdk 35
+- Removed iOS-only packages `ios_app_group` and `flutter_widgetkit` — replaced with MethodChannel calls in `WidgetPlatformChannel.swift`
+- `flutter_inapp_purchase` upgraded 5.4.2 → 9.2.1 (API changes mostly fixed in `in_app_purchase_helper.dart`)
+- `flutter_local_notifications` upgraded 9.4.1 → 18.0.1 (API changes fixed in `notification_api.dart`)
+- `firebase_core/analytics/crashlytics` upgraded to v3.x
+- `http` upgraded to ^1.2.0, `http_client_helper` to ^3.0.0
+- TextTheme renames applied globally: bodyText1→bodyLarge, bodyText2→bodyMedium, headline4→headlineMedium, headline5→headlineSmall, headline6→titleLarge, subtitle2→titleSmall, caption→bodySmall
+- Many null-safety fixes applied throughout the codebase
+- `PropertyChangeConsumer` type args changed from `Object` to `String` (since `BaseViewModel extends PropertyChangeNotifier<String>`)
+
+---
+
+## KEY PATTERNS FOR REMAINING FIXES
+
+- `{Key key,` → `{Key? key,`
+- `@required this.foo` → `required this.foo`
+- Optional param `[SomeType param]` → `[SomeType? param]`
+- Uninitialized non-nullable field → add `late` or `?`
+- `PropertyChangeConsumer<T, Object>` → `PropertyChangeConsumer<T, String>` (BaseViewModel uses String)
+- Builder lambda `T model` → `T? model`, `Set<S>` → `Set<S>?`
+- `String?` passed as `String` → use `?? ""`
+- `DateTime?` passed as `DateTime` → use `?? DateTime.now()` or `!`
+- `return null` in non-nullable function → change return type to `T?`
+- `Function` passed as `VoidCallback` → cast: `onPressed: fn as VoidCallback`
+- `Consumer builder (ctx, val, child)` → child must be `Widget?`
+- `TransitionBuilder` closure → second param must be `Widget?`
+- `errorColor` on ThemeData → use `Theme.of(context).colorScheme.error`
+- `PurchaseCompletedCallback` is `void Function(String?, PurchaseResultEnum)` (first arg nullable)
+
+---
+
+## EXACT REMAINING ERRORS (111 total)
+
+### lib/common/iap/in_app_purchase_helper.dart
+- line 56: `void Function(PurchaseResult?)` can't be assigned to `void Function(PurchaseResult?)?`
+  → The purchaseError stream listen callback. Change to: `.listen((event) { if (event != null) _onPurchaseError(event); })`
+
+### lib/date_management/ui/date_management_page.dart
+- line 79: `dateEntriesKeyIndex` on nullable model → `model?.dateEntriesKeyIndex ?? 0`
+
+### lib/dualis/service/dualis_service.dart
+- line 98: `ExamState?` → `ExamState` (use `!`)
+- line 118: `String?` → `String` (use `?? ""`)
+- line 137: `ExamState?` → `ExamState` (use `!`)
+
+### lib/dualis/service/parsing/semesters_from_course_result_page_extract.dart
+- line 44: `String?` → `String` (use `?? ""`)
+
+### lib/schedule/data/schedule_query_information_repository.dart
+- lines 52–53: `millisecondsSinceEpoch` on nullable DateTime → use `?.millisecondsSinceEpoch ?? 0`
+
+### lib/schedule/service/error_report_schedule_source_decorator.dart
+- line 28: `StackTrace?` → `StackTrace` → use `!` (it's from a catch block, never null)
+
+### lib/schedule/ui/weeklyschedule/filter/schedule_filter_page.dart
+- lines 53, 55: `filterStates` on nullable → use `?.filterStates`
+
+### lib/schedule/ui/weeklyschedule/widgets/schedule_widget.dart
+- line 256: `ScheduleEntryTapCallback?` → `ScheduleEntryTapCallback` → the field storing the callback should be `?`, or accept null at the call site
+
+### lib/schedule/ui/widgets/enter_dualis_credentials_dialog.dart
+- line 20: `username`, `password` fields uninitialized → add `late`
+- lines 27–28: `String?` assigned to `String` → change field types to `String?` or use `?? ""`
+
+### lib/schedule/ui/widgets/enter_url_dialog.dart
+- lines 49, 58, 105: `Consumer` builder `(ctx, val, child)` → child must be `Widget?` not `Widget`
+- line 123: `ClipboardData?` assigned to `ClipboardData` → make variable `ClipboardData?`
+- line 126: `String?` → `String` → use `.text ?? ""`
+
+### lib/schedule/ui/widgets/schedule_empty_state.dart
+- line 35: `String?` → `String` → use `?? ""`
+
+### lib/schedule/ui/widgets/select_mannheim_course_dialog.dart
+- line 14: `_mannheimViewModel` uninitialized → add `late`
+
+### lib/ui/banner_widget.dart
+- line 8: `{Key key, message, buttonText, onButtonTap}` → add `Key? key` and `required` to the rest
+
+### lib/ui/login_credentials_widget.dart
+- lines 10–13: Constructor params need `Key? key` and `required` on the rest
+
+### lib/ui/navigation/navigation_entry.dart
+- line 6: `_viewModel` uninitialized → add `late`
+- line 36: `return null` in `BaseViewModel`-returning method → change return type to `BaseViewModel?`
+
+### lib/ui/navigation/router.dart
+- lines 30, 38: local variable `widget` potentially unassigned → initialize to `Container()` or make nullable
+- line 31, 79: `String?` → `String` → use `?? ""`
+- line 70: `null` passed as `Key` in const constructor → use `Key? key` in the target widget's constructor
+
+### lib/ui/onboarding/onboardin_step.dart
+- line 57: `return null` in `String`-returning method → change return type to `String?`
+- line 111: `_viewModel` uninitialized → add `late`
+
+### lib/ui/onboarding/onboarding_page.dart
+- line 13: `Key key` → `Key? key`
+- lines 24: `_controller`, `viewModel` uninitialized → add `late`
+- line 78: `PropertyChangeConsumer` builder: `BaseViewModel model` → `OnboardingViewModel? model` and use explicit type `PropertyChangeConsumer<OnboardingViewModel, String>`
+- line 83: `BaseViewModel` assigned to `OnboardingViewModel` → cast with `as OnboardingViewModel`
+- line 105: `buildContent` on nullable → use `?.buildContent()`
+- line 149: `.value` on nullable → use `?.value`
+
+### lib/ui/onboarding/viewmodels/dualis_login_view_model.dart
+- line 22: `username`, `password` uninitialized → add `late` or `?`
+
+### lib/ui/onboarding/viewmodels/ical_url_view_model.dart
+- line 16: `_url` uninitialized → add `late` or `= ""`
+- line 35: `ClipboardData?` → `ClipboardData` → make nullable
+- line 38: `String?` → `String` → use `.text ?? ""`
+
+### lib/ui/onboarding/viewmodels/mannheim_view_model.dart
+- line 23: `_courses`, `_selectedCourse` uninitialized → add `late` or `?`
+- line 37: `null` assigned to `List<Course>` → make type `List<Course>?`
+- line 47: `null` assigned to `Course` → make type `Course?`
+
+### lib/ui/onboarding/viewmodels/onboarding_view_model.dart
+- line 35: `.viewModel` on nullable → use `?.viewModel`
+- line 64: `int?` assigned to `int` → use `?? 0`
+- line 80: `.nextStep` on nullable → use `?.nextStep`
+- line 99: `.viewModel` on nullable → use `?.viewModel`
+
+### lib/ui/onboarding/viewmodels/rapla_url_view_model.dart
+- line 16: `_raplaUrl` uninitialized → add `late` or `= ""`
+- line 38: `ClipboardData?` → `ClipboardData` → make nullable
+- line 41: `String?` → `String` → use `.text ?? ""`
+
+### lib/ui/onboarding/viewmodels/select_source_view_model.dart
+- line 41: `return null` in `String`-returning method → change return type to `String?`
+
+### lib/ui/onboarding/widgets/dualis_login_page.dart
+- line 29: `PropertyChangeConsumer` builder: make model `OnboardingStepViewModel?` and Set `Set<String>?`
+- line 76: `errorColor` removed from ThemeData → use `Theme.of(context).colorScheme.error`
+
+### lib/ui/onboarding/widgets/ical_url_page.dart
+- line 43: Same `PropertyChangeConsumer` builder fix
+
+### lib/ui/onboarding/widgets/mannheim_page.dart
+- line 54: Same `PropertyChangeConsumer` builder fix
+
+### lib/ui/onboarding/widgets/onboarding_button_bar.dart
+- line 11: `Key? key`
+- lines 12–14: `@required` → `required`
+- lines 40, 62: `Function` → `VoidCallback` type cast or change field type to `VoidCallback`
+
+### lib/ui/onboarding/widgets/onboarding_page_background.dart
+- line 23: `Key? key`, `required PageController controller`
+- lines 114, 132: `String?` → `String` → use `?? ""`
+- line 146: `TransitionBuilder` second param must be `Widget?` not `Widget`
+
+### lib/ui/onboarding/widgets/rapla_url_page.dart
+- line 43: Same `PropertyChangeConsumer` builder fix
+
+### lib/ui/onboarding/widgets/select_source_page.dart
+- line 9: `Key? key`
+- line 14: Same `PropertyChangeConsumer` builder fix
+- line 101: `onChanged: (v) => fn(v)` → `onChanged: (v) { if (v != null) fn(v); }`
+
+### lib/ui/pager_widget.dart
+- line 20: `this.pagesId` optional but not nullable → `String? pagesId`
+
+### lib/ui/root_page.dart
+- lines 19: `Key? key`, `required RootViewModel rootViewModel`
+- lines 38–40: `PropertyChangeConsumer<RootViewModel, String>` builder fix (model must be `RootViewModel?`)
+
+### lib/ui/settings/donate_list_tile.dart
+- line 21: `model` uninitialized → add `late`
+- lines 27, 34: `PurchaseCompletedCallback` type mismatch → `void Function(String?, PurchaseResultEnum)` (note nullable String)
+- line 52: `.value` on nullable → use `?.value`
+
+### lib/ui/settings/purchase_widget_list_tile.dart
+- line 20: `model` uninitialized → add `late`
+- lines 27, 34: Same `PurchaseCompletedCallback` fix
+- line 53: `.value` on nullable → use `?.value`
+- line 104: `return null` in `Widget`-returning method → return `const SizedBox.shrink()`
+
+### lib/ui/settings/select_theme_dialog.dart
+- lines 27, 31: `PropertyChangeConsumer<RootViewModel, String>` builder fix
+- lines 39, 45, 51: `AppTheme?` → `AppTheme` → use `!`
+
+### lib/ui/settings/viewmodels/settings_view_model.dart
+- line 45: `_widgetPurchaseState` uninitialized → add `late` or initialize
+- lines 55, 144: Same `PurchaseCompletedCallback` type fix
+
+### test/schedule/business/schedule_diff_calculator_test.dart
+- lines 75, 102, 130, 141: `.add` on nullable list → initialize lists properly
+
+---
+
+## HOW TO VERIFY SUCCESS
+
+After fixing all errors:
+```
+flutter build apk --debug
+```
+Should produce: `✓ Built build/app/outputs/flutter-apk/app-debug.apk`

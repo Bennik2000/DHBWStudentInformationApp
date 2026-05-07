@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 abstract class NavigationEntry {
-  BaseViewModel _viewModel;
+  BaseViewModel? _viewModel;
 
   String get route;
 
@@ -25,15 +25,12 @@ abstract class NavigationEntry {
 
   Widget build(BuildContext context);
 
-  BaseViewModel viewModel() {
-    if (_viewModel == null) {
-      _viewModel = initViewModel();
-    }
-
+  BaseViewModel? viewModel() {
+    _viewModel ??= initViewModel();
     return _viewModel;
   }
 
-  BaseViewModel initViewModel() => null;
+  BaseViewModel? initViewModel() => null;
 
   List<Widget> appBarActions(BuildContext context) => [];
 }

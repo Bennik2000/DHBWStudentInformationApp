@@ -8,11 +8,11 @@ const String dualisEndpoint = "https://dualis.dhbw.de";
 /// access token contained within the urls.
 ///
 class DualisUrls {
-  String courseResultUrl;
-  String studentResultsUrl;
-  String logoutUrl;
-  String mainPageUrl;
-  String monthlyScheduleUrl;
+  String? courseResultUrl;
+  String? studentResultsUrl;
+  String? logoutUrl;
+  String? mainPageUrl;
+  String? monthlyScheduleUrl;
 
   Map<String, String> semesterCourseResultUrls = {};
 }
@@ -34,8 +34,8 @@ class DualisModule {
   final String name;
   final String finalGrade;
   final String credits;
-  final String detailsUrl;
-  final ExamState state;
+  final String? detailsUrl;
+  final ExamState? state;
 
   DualisModule(
     this.id,

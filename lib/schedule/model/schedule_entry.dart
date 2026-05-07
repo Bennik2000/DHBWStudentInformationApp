@@ -7,14 +7,14 @@ enum ScheduleEntryType {
 }
 
 class ScheduleEntry {
-  int id;
-  final DateTime start;
-  final DateTime end;
-  final String title;
-  final String details;
-  final String professor;
-  final String room;
-  final ScheduleEntryType type;
+  int? id;
+  final DateTime? start;
+  final DateTime? end;
+  final String? title;
+  final String? details;
+  final String? professor;
+  final String? room;
+  final ScheduleEntryType? type;
 
   ScheduleEntry({
     this.id,
@@ -66,13 +66,13 @@ class ScheduleEntry {
   }
 
   ScheduleEntry copyWith(
-      {DateTime start,
-      DateTime end,
-      String title,
-      String details,
-      String professor,
-      String room,
-      ScheduleEntryType type}) {
+      {DateTime? start,
+      DateTime? end,
+      String? title,
+      String? details,
+      String? professor,
+      String? room,
+      ScheduleEntryType? type}) {
     return ScheduleEntry(
       id: id,
       start: start ?? this.start,

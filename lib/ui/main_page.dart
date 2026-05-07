@@ -19,7 +19,7 @@ class MainPage extends StatefulWidget {
   _MainPageState createState() => _MainPageState();
 }
 
-class _MainPageState extends State<MainPage> with NavigatorObserver {
+class _MainPageState extends State<MainPage> {
   bool _appLaunchDialogsShown = false;
 
   final ValueNotifier<int> _currentEntryIndex = ValueNotifier<int>(0);
@@ -27,9 +27,12 @@ class _MainPageState extends State<MainPage> with NavigatorObserver {
   NavigationEntry get currentEntry =>
       navigationEntries[_currentEntryIndex.value];
 
+  late final _NavigationObserver _navObserver;
+
   @override
   void initState() {
     super.initState();
+    _navObserver = _NavigationObserver(updateNavigationDrawer);
   }
 
   @override
@@ -40,13 +43,13 @@ class _MainPageState extends State<MainPage> with NavigatorObserver {
       key: NavigatorKey.mainKey,
       onGenerateRoute: generateDrawerRoute,
       initialRoute: "schedule",
-      observers: [this, mainNavigationObserver],
+      observers: [_navObserver, mainNavigationObserver],
     );
 
     return ChangeNotifierProvider.value(
       value: _currentEntryIndex,
       child: Consumer<ValueNotifier<int>>(
-        builder: (BuildContext context, value, Widget child) {
+        builder: (BuildContext context, value, Widget? child) {
           Widget content;
 
           if (PlatformUtil.isPhone() || PlatformUtil.isPortrait(context)) {
@@ -64,11 +67,11 @@ class _MainPageState extends State<MainPage> with NavigatorObserver {
   Widget buildPhoneLayout(BuildContext context, Navigator navigator) {
     return WillPopScope(
       onWillPop: () async {
-        var canPop = NavigatorKey.mainKey.currentState.canPop();
+        var canPop = NavigatorKey.mainKey.currentState?.canPop() ?? false;
 
         if (!canPop) return true;
 
-        NavigatorKey.mainKey.currentState.pop();
+        NavigatorKey.mainKey.currentState?.pop();
 
         return false;
       },
@@ -80,8 +83,8 @@ class _MainPageState extends State<MainPage> with NavigatorObserver {
           iconTheme: Theme.of(context).iconTheme,
           title: Text(currentEntry.title(context)),
           actions: currentEntry.appBarActions(context),
-          toolbarTextStyle: Theme.of(context).textTheme.bodyText2,
-          titleTextStyle: Theme.of(context).textTheme.headline6,
+          toolbarTextStyle: Theme.of(context).textTheme.bodyMedium,
+          titleTextStyle: Theme.of(context).textTheme.titleLarge,
         ),
         body: navigator,
         drawer: MyNavigationDrawer(
@@ -102,8 +105,8 @@ class _MainPageState extends State<MainPage> with NavigatorObserver {
         iconTheme: Theme.of(context).iconTheme,
         title: Text(currentEntry.title(context)),
         actions: currentEntry.appBarActions(context),
-        toolbarTextStyle: Theme.of(context).textTheme.bodyText2,
-        titleTextStyle: Theme.of(context).textTheme.headline6,
+        toolbarTextStyle: Theme.of(context).textTheme.bodyMedium,
+        titleTextStyle: Theme.of(context).textTheme.titleLarge,
       ),
       body: Row(
         children: [
@@ -122,8 +125,8 @@ class _MainPageState extends State<MainPage> with NavigatorObserver {
             width: 1,
           ),
           Expanded(
-            child: navigator,
             flex: 3,
+            child: navigator,
           ),
         ],
       ),
@@ -147,7 +150,7 @@ class _MainPageState extends State<MainPage> with NavigatorObserver {
     _currentEntryIndex.value = index;
 
     NavigatorKey.mainKey.currentState
-        .pushNamedAndRemoveUntil(currentEntry.route, (route) {
+        ?.pushNamedAndRemoveUntil(currentEntry.route, (route) {
       return route.settings.name == navigationEntries[0].route;
     });
   }
@@ -160,7 +163,8 @@ class _MainPageState extends State<MainPage> with NavigatorObserver {
     }
   }
 
-  void updateNavigationDrawer(String routeName) {
+  void updateNavigationDrawer(String? routeName) {
+    if (routeName == null) return;
     for (int i = 0; i < navigationEntries.length; i++) {
       if (navigationEntries[i].route == routeName) {
         _currentEntryIndex.value = i;
@@ -168,19 +172,25 @@ class _MainPageState extends State<MainPage> with NavigatorObserver {
       }
     }
   }
+}
+
+class _NavigationObserver extends NavigatorObserver {
+  final void Function(String? routeName) onRouteChanged;
+
+  _NavigationObserver(this.onRouteChanged);
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic> previousRoute) {
-    updateNavigationDrawer(previousRoute.settings.name);
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onRouteChanged(previousRoute?.settings.name);
   }
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic> previousRoute) {
-    updateNavigationDrawer(route.settings.name);
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onRouteChanged(route.settings.name);
   }
 
   @override
-  void didReplace({Route<dynamic> newRoute, Route<dynamic> oldRoute}) {
-    updateNavigationDrawer(newRoute.settings.name);
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    onRouteChanged(newRoute?.settings.name);
   }
 }

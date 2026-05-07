@@ -4,7 +4,7 @@ import 'package:dhbwstudentapp/common/i18n/localizations.dart';
 import 'package:dhbwstudentapp/common/logging/analytics.dart';
 import 'package:dhbwstudentapp/common/util/platform_util.dart';
 import 'package:flutter/material.dart';
-import 'package:launch_review/launch_review.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 ///
 /// Dialog which asks the user to rate the app in the store
@@ -93,7 +93,9 @@ class RateInStoreDialog {
   }
 
   Future<void> _rateNow() async {
-    LaunchReview.launch();
+    final uri = Uri.parse(
+        'https://play.google.com/store/apps/details?id=de.bennik2000.dhbwstudentapp');
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
     await analytics.logEvent(name: "rateNow");
     await _preferencesProvider.setDontShowRateNowDialog(true);
   }

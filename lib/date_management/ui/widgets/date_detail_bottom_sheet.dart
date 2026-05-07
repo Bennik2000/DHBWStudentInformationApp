@@ -8,14 +8,15 @@ import 'package:intl/intl.dart';
 class DateDetailBottomSheet extends StatelessWidget {
   final DateEntry dateEntry;
 
-  const DateDetailBottomSheet({Key key, this.dateEntry}) : super(key: key);
+  const DateDetailBottomSheet({Key? key, required this.dateEntry}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final entryStart = dateEntry.start ?? DateTime.now();
     var date = DateFormat.yMd(L.of(context).locale.languageCode)
-        .format(dateEntry.start);
+        .format(entryStart);
     var time = DateFormat.Hm(L.of(context).locale.languageCode)
-        .format(dateEntry.start);
+        .format(entryStart);
 
     return Container(
       height: 400,
@@ -46,8 +47,8 @@ class DateDetailBottomSheet extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      dateEntry.description,
-                      style: Theme.of(context).textTheme.headline5,
+                      dateEntry.description ?? "",
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
                   ),
                   Padding(
@@ -58,9 +59,9 @@ class DateDetailBottomSheet extends StatelessWidget {
                         Text(
                           date,
                           softWrap: true,
-                          style: Theme.of(context).textTheme.subtitle2,
+                          style: Theme.of(context).textTheme.titleSmall,
                         ),
-                        isAtMidnight(dateEntry.start)
+                        dateEntry.start == null || isAtMidnight(dateEntry.start!)
                             ? Container()
                             : Text(
                                 time,
@@ -75,7 +76,7 @@ class DateDetailBottomSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
               child: Text(
-                dateEntry.comment,
+                dateEntry.comment ?? "",
               ),
             ),
           ],

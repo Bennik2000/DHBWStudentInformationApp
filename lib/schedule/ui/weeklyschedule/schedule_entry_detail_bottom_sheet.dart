@@ -10,14 +10,14 @@ import 'package:intl/intl.dart';
 class ScheduleEntryDetailBottomSheet extends StatelessWidget {
   final ScheduleEntry scheduleEntry;
 
-  const ScheduleEntryDetailBottomSheet({Key key, this.scheduleEntry})
+  const ScheduleEntryDetailBottomSheet({Key? key, required this.scheduleEntry})
       : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     var formatter = DateFormat.Hm(L.of(context).locale.languageCode);
-    var timeStart = formatter.format(scheduleEntry.start);
-    var timeEnd = formatter.format(scheduleEntry.end);
+    var timeStart = formatter.format(scheduleEntry.start ?? DateTime.now());
+    var timeEnd = formatter.format(scheduleEntry.end ?? DateTime.now());
 
     var typeString =
         scheduleEntryTypeToReadableString(context, scheduleEntry.type);
@@ -120,7 +120,7 @@ class ScheduleEntryDetailBottomSheet extends StatelessWidget {
                 ? Container()
                 : Padding(
                     padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
-                    child: Text(scheduleEntry.room.replaceAll(",", "\n")),
+                    child: Text(scheduleEntry.room!.replaceAll(",", "\n")),
                   ),
             scheduleEntry.details?.isEmpty ?? true
                 ? Container()
@@ -133,7 +133,7 @@ class ScheduleEntryDetailBottomSheet extends StatelessWidget {
                   ),
             scheduleEntry.details?.isEmpty ?? true
                 ? Container()
-                : Text(scheduleEntry.details),
+                : Text(scheduleEntry.details ?? ""),
           ],
         ),
       ),

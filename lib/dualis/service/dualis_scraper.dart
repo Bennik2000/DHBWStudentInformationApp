@@ -16,49 +16,49 @@ import 'package:dhbwstudentapp/schedule/model/schedule.dart';
 ///
 class DualisScraper {
   DualisAuthentication _dualisAuthentication = DualisAuthentication();
-  DualisUrls get _dualisUrls => _dualisAuthentication.dualisUrls;
+  DualisUrls? get _dualisUrls => _dualisAuthentication.dualisUrls;
 
   Future<List<DualisModule>> loadAllModules([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     var allModulesPageResponse = await _dualisAuthentication.authenticatedGet(
-      _dualisUrls.studentResultsUrl,
-      cancellationToken,
+      _dualisUrls?.studentResultsUrl ?? '',
+      cancellationToken ?? CancellationToken(),
     );
 
-    return AllModulesExtract().extractAllModules(allModulesPageResponse);
+    return AllModulesExtract().extractAllModules(allModulesPageResponse ?? "");
   }
 
   Future<List<DualisExam>> loadModuleExams(
     String moduleDetailsUrl, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     var detailsResponse = await _dualisAuthentication.authenticatedGet(
       moduleDetailsUrl,
-      cancellationToken,
+      cancellationToken ?? CancellationToken(),
     );
 
     return ExamsFromModuleDetailsExtract().extractExamsFromModuleDetails(
-      detailsResponse,
+      detailsResponse ?? "",
     );
   }
 
   Future<List<DualisSemester>> loadSemesters([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     var courseResultsResponse = await _dualisAuthentication.authenticatedGet(
-      _dualisUrls.courseResultUrl,
-      cancellationToken,
+      _dualisUrls?.courseResultUrl ?? '',
+      cancellationToken ?? CancellationToken(),
     );
 
     var semesters = SemestersFromCourseResultPageExtract()
         .extractSemestersFromCourseResults(
-      courseResultsResponse,
+      courseResultsResponse ?? "",
       dualisEndpoint,
     );
 
     for (var semester in semesters) {
-      _dualisUrls.semesterCourseResultUrls[semester.semesterName] =
+      _dualisUrls?.semesterCourseResultUrls[semester.semesterName] =
           semester.semesterCourseResultsUrl;
     }
 
@@ -67,27 +67,27 @@ class DualisScraper {
 
   Future<List<DualisModule>> loadSemesterModules(
     String semesterName, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     var coursePage = await _dualisAuthentication.authenticatedGet(
-      _dualisUrls.semesterCourseResultUrls[semesterName],
-      cancellationToken,
+      _dualisUrls?.semesterCourseResultUrls[semesterName] ?? '',
+      cancellationToken ?? CancellationToken(),
     );
 
     return ModulesFromCourseResultPageExtract()
-        .extractModulesFromCourseResultPage(coursePage, dualisEndpoint);
+        .extractModulesFromCourseResultPage(coursePage ?? "", dualisEndpoint);
   }
 
   Future<StudyGrades> loadStudyGrades(
     CancellationToken cancellationToken,
   ) async {
     var studentsResultsPage = await _dualisAuthentication.authenticatedGet(
-      _dualisUrls.studentResultsUrl,
+      _dualisUrls?.studentResultsUrl ?? '',
       cancellationToken,
     );
 
     return StudyGradesFromStudentResultsPageExtract()
-        .extractStudyGradesFromStudentsResultsPage(studentsResultsPage);
+        .extractStudyGradesFromStudentsResultsPage(studentsResultsPage ?? "");
   }
 
   Future<Schedule> loadMonthlySchedule(
@@ -95,12 +95,12 @@ class DualisScraper {
     CancellationToken cancellationToken,
   ) async {
     var requestUrl =
-        "${_dualisUrls.monthlyScheduleUrl}01.${dateInMonth.month}.${dateInMonth.year}";
+        "${_dualisUrls?.monthlyScheduleUrl ?? ''}01.${dateInMonth.month}.${dateInMonth.year}";
 
     var result = await _dualisAuthentication.authenticatedGet(
         requestUrl, cancellationToken);
 
-    var schedule = MonthlyScheduleExtract().extractScheduleFromMonthly(result);
+    var schedule = MonthlyScheduleExtract().extractScheduleFromMonthly(result ?? "");
 
     schedule.urls.add(dualisEndpoint);
 

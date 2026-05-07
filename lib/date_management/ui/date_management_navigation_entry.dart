@@ -11,7 +11,7 @@ import 'package:kiwi/kiwi.dart';
 import 'package:property_change_notifier/property_change_notifier.dart';
 
 class DateManagementNavigationEntry extends NavigationEntry {
-  DateManagementViewModel _viewModel;
+  DateManagementViewModel? _viewModel;
 
   @override
   Widget icon(BuildContext context) {
@@ -32,7 +32,7 @@ class DateManagementNavigationEntry extends NavigationEntry {
       );
     }
 
-    return _viewModel;
+    return _viewModel!;
   }
 
   @override
@@ -46,16 +46,16 @@ class DateManagementNavigationEntry extends NavigationEntry {
         },
         tooltip: L.of(context).helpButtonTooltip,
       ),
-      PropertyChangeProvider<DateManagementViewModel, Object>(
-        value: _viewModel,
-        child: PropertyChangeConsumer(
+      PropertyChangeProvider<DateManagementViewModel, String>(
+        value: _viewModel!,
+        child: PropertyChangeConsumer<DateManagementViewModel, String>(
           builder:
-              (BuildContext context, DateManagementViewModel viewModel, _) =>
+              (BuildContext context, DateManagementViewModel? viewModel, Set<String>? _) =>
                   PopupMenuButton<String>(
             onSelected: (i) async {
-              await NavigatorKey.rootKey.currentState.push(MaterialPageRoute(
+              await NavigatorKey.rootKey.currentState?.push(MaterialPageRoute(
                   builder: (BuildContext context) => CalendarExportPage(
-                        entriesToExport: viewModel.allDates,
+                        entriesToExport: viewModel?.allDates ?? [],
                       ),
                   settings: RouteSettings(name: "settings")));
             },

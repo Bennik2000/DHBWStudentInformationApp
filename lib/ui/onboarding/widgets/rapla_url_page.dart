@@ -22,7 +22,7 @@ class _RaplaUrlPageState extends State<RaplaUrlPage> {
           child: Center(
             child: Text(
               L.of(context).onboardingRaplaPageTitle,
-              style: Theme.of(context).textTheme.headline4,
+              style: Theme.of(context).textTheme.headlineMedium,
               textAlign: TextAlign.center,
             ),
           ),
@@ -33,15 +33,15 @@ class _RaplaUrlPageState extends State<RaplaUrlPage> {
         ),
         Text(
           L.of(context).onboardingRaplaPageDescription,
-          style: Theme.of(context).textTheme.bodyText2,
+          style: Theme.of(context).textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(0, 32, 0, 0),
             child: PropertyChangeConsumer<OnboardingStepViewModel, String>(
-              builder: (BuildContext context, OnboardingStepViewModel model,
-                  Set<Object> _) {
+              builder: (BuildContext context, OnboardingStepViewModel? model,
+                  Set<String>? _) {
                 var viewModel = model as RaplaUrlViewModel;
 
                 if (_urlTextController.text != viewModel.raplaUrl)

@@ -11,7 +11,7 @@ import 'package:http_client_helper/http_client_helper.dart' as http;
 class RaplaScheduleSource extends ScheduleSource {
   final RaplaResponseParser responseParser = RaplaResponseParser();
 
-  String raplaUrl;
+  String? raplaUrl;
 
   RaplaScheduleSource({this.raplaUrl});
 
@@ -21,10 +21,10 @@ class RaplaScheduleSource extends ScheduleSource {
 
   @override
   Future<ScheduleQueryResult> querySchedule(DateTime from, DateTime to,
-      [CancellationToken cancellationToken]) async {
+      [CancellationToken? cancellationToken]) async {
     DateTime current = toDayOfWeek(from, DateTime.monday);
 
-    if (cancellationToken == null) cancellationToken = CancellationToken();
+    cancellationToken ??= CancellationToken();
 
     var schedule = Schedule();
     var allErrors = <ParseError>[];
@@ -36,11 +36,11 @@ class RaplaScheduleSource extends ScheduleSource {
       try {
         var weekSchedule = await _fetchRaplaSource(current, cancellationToken);
 
-        if (weekSchedule.schedule != null) {
-          schedule.merge(weekSchedule.schedule);
+        if (weekSchedule != null && weekSchedule.schedule != null) {
+          schedule.merge(weekSchedule.schedule!);
         }
 
-        allErrors.addAll(weekSchedule.errors ?? []);
+        allErrors.addAll(weekSchedule?.errors ?? []);
       } on OperationCancelledException {
         rethrow;
       } on ParseException catch (ex, trace) {
@@ -67,7 +67,7 @@ class RaplaScheduleSource extends ScheduleSource {
     return ScheduleQueryResult(schedule, allErrors);
   }
 
-  Future<ScheduleQueryResult> _fetchRaplaSource(
+  Future<ScheduleQueryResult?> _fetchRaplaSource(
     DateTime date,
     CancellationToken cancellationToken,
   ) async {
@@ -80,7 +80,7 @@ class RaplaScheduleSource extends ScheduleSource {
       var schedule = responseParser.parseSchedule(response.body);
 
       if (schedule?.schedule?.urls != null) {
-        schedule.schedule.urls.add(requestUri.toString());
+        schedule!.schedule!.urls.add(requestUri.toString());
       }
 
       return schedule;
@@ -100,11 +100,11 @@ class RaplaScheduleSource extends ScheduleSource {
   /// - <rapla_url>?user=XXXXXXXXXX&file=XXXXX&page=XXXXXX
   ///
   Uri _buildRequestUri(DateTime date) {
-    if (!raplaUrl.startsWith("http://") && !raplaUrl.startsWith("https://")) {
+    if (!(raplaUrl ?? '').startsWith("http://") && !(raplaUrl ?? '').startsWith("https://")) {
       raplaUrl = "http://$raplaUrl";
     }
 
-    var uri = Uri.parse(raplaUrl);
+    var uri = Uri.parse(raplaUrl!);
 
     bool hasKeyParameter = uri.queryParameters.containsKey("key");
     bool hasUserParameter = uri.queryParameters.containsKey("user");
@@ -117,30 +117,30 @@ class RaplaScheduleSource extends ScheduleSource {
     Map<String, String> parameters = {};
 
     if (hasKeyParameter) {
-      parameters["key"] = uri.queryParameters["key"];
+      parameters["key"] = uri.queryParameters["key"]!;
 
       if (hasAllocatableId) {
-        parameters["allocatable_id"] = uri.queryParameters["allocatable_id"];
+        parameters["allocatable_id"] = uri.queryParameters["allocatable_id"]!;
       }
-      if (hasSalt) parameters["salt"] = uri.queryParameters["salt"];
+      if (hasSalt) parameters["salt"] = uri.queryParameters["salt"]!;
     } else {
-      if (hasUserParameter) parameters["user"] = uri.queryParameters["user"];
-      if (hasFileParameter) parameters["file"] = uri.queryParameters["file"];
-      if (hasPageParameter) parameters["page"] = uri.queryParameters["page"];
+      if (hasUserParameter) parameters["user"] = uri.queryParameters["user"]!;
+      if (hasFileParameter) parameters["file"] = uri.queryParameters["file"]!;
+      if (hasPageParameter) parameters["page"] = uri.queryParameters["page"]!;
     }
 
     parameters["day"] = date.day.toString();
     parameters["month"] = date.month.toString();
     parameters["year"] = date.year.toString();
 
-    if (raplaUrl.startsWith("https")) {
+    if ((raplaUrl ?? '').startsWith("https")) {
       return Uri.https(uri.authority, uri.path, parameters);
     } else {
       return Uri.http(uri.authority, uri.path, parameters);
     }
   }
 
-  Future<Response> _makeRequest(
+  Future<Response?> _makeRequest(
       Uri uri, CancellationToken cancellationToken) async {
     var requestCancellationToken = http.CancellationToken();
 
@@ -169,7 +169,7 @@ class RaplaScheduleSource extends ScheduleSource {
 
   @override
   bool canQuery() {
-    return isValidUrl(raplaUrl);
+    return isValidUrl(raplaUrl ?? '');
   }
 
   static bool isValidUrl(String url) {
@@ -181,26 +181,24 @@ class RaplaScheduleSource extends ScheduleSource {
       return false;
     }
 
-    if (uri != null) {
-      bool hasKeyParameter = uri.queryParameters.containsKey("key");
-      bool hasUserParameter = uri.queryParameters.containsKey("user");
-      bool hasFileParameter = uri.queryParameters.containsKey("file");
-      bool hasPageParameter = uri.queryParameters.containsKey("page");
+    bool hasKeyParameter = uri.queryParameters.containsKey("key");
+    bool hasUserParameter = uri.queryParameters.containsKey("user");
+    bool hasFileParameter = uri.queryParameters.containsKey("file");
+    bool hasPageParameter = uri.queryParameters.containsKey("page");
 
-      bool hasAllocatableId = uri.queryParameters.containsKey("allocatable_id");
-      bool hasSalt = uri.queryParameters.containsKey("salt");
+    bool hasAllocatableId = uri.queryParameters.containsKey("allocatable_id");
+    bool hasSalt = uri.queryParameters.containsKey("salt");
 
-      if (hasUserParameter && hasFileParameter && hasPageParameter) {
-        return true;
-      }
+    if (hasUserParameter && hasFileParameter && hasPageParameter) {
+      return true;
+    }
 
-      if (hasSalt && hasAllocatableId && hasKeyParameter) {
-        return true;
-      }
+    if (hasSalt && hasAllocatableId && hasKeyParameter) {
+      return true;
+    }
 
-      if (hasKeyParameter) {
-        return true;
-      }
+    if (hasKeyParameter) {
+      return true;
     }
 
     return false;
@@ -215,9 +213,9 @@ enum FailureReason {
 
 class ScheduleOrFailure {
   final FailureReason reason;
-  final Schedule schedule;
-  final Object exception;
-  final StackTrace trace;
+  final Schedule? schedule;
+  final Object? exception;
+  final StackTrace? trace;
 
   bool get success => reason == FailureReason.Success;
 

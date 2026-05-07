@@ -49,7 +49,7 @@ class AllModulesExtract {
     var grade = cells[4].innerHtml;
     var state = cells[5].children[0].attributes["alt"];
 
-    ExamState stateEnum;
+    ExamState? stateEnum;
 
     if (state == "Bestanden") {
       stateEnum = ExamState.Passed;

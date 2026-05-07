@@ -11,13 +11,13 @@ class CalendarExportViewModel extends BaseViewModel {
   final PreferencesProvider preferencesProvider;
   final List<DateEntry> _entriesToExport;
 
-  OnPermissionDenied _onPermissionDenied;
+  OnPermissionDenied? _onPermissionDenied;
 
-  List<Calendar> _calendars;
-  List<Calendar> get calendars => _calendars ?? [];
+  List<Calendar> _calendars = [];
+  List<Calendar> get calendars => _calendars;
 
-  Calendar _selectedCalendar;
-  Calendar get selectedCalendar => _selectedCalendar;
+  Calendar? _selectedCalendar;
+  Calendar? get selectedCalendar => _selectedCalendar;
 
   bool get canExport => _selectedCalendar != null;
 
@@ -63,13 +63,13 @@ class CalendarExportViewModel extends BaseViewModel {
   }
 
   Future<void> export() async {
-    if (selectedCalendar != null) {
+    if (_selectedCalendar != null) {
       _isExporting = true;
       notifyListeners("isExporting");
 
       await calendarAccess.addOrUpdateDates(
         _entriesToExport,
-        _selectedCalendar,
+        _selectedCalendar!,
       );
 
       _isExporting = false;

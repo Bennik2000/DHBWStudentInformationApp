@@ -25,8 +25,8 @@ class ScheduleChangedNotification {
       var message = interpolate(
         _localization.notificationScheduleChangedClass,
         [
-          entry.entry.title,
-          DateFormat.yMd().format(entry.entry.start),
+          entry.entry.title ?? "",
+          DateFormat.yMd().format(entry.entry.start ?? DateTime.now()),
         ],
       );
 
@@ -46,9 +46,9 @@ class ScheduleChangedNotification {
       var message = interpolate(
         _localization.notificationScheduleChangedRemovedClass,
         [
-          entry.title,
-          DateFormat.yMd().format(entry.start),
-          DateFormat.Hm().format(entry.start)
+          entry.title ?? "",
+          DateFormat.yMd().format(entry.start ?? DateTime.now()),
+          DateFormat.Hm().format(entry.start ?? DateTime.now()),
         ],
       );
 
@@ -68,9 +68,9 @@ class ScheduleChangedNotification {
       var message = interpolate(
         _localization.notificationScheduleChangedNewClass,
         [
-          entry.title,
-          DateFormat.yMd().format(entry.start),
-          DateFormat.Hm().format(entry.start)
+          entry.title ?? "",
+          DateFormat.yMd().format(entry.start ?? DateTime.now()),
+          DateFormat.Hm().format(entry.start ?? DateTime.now()),
         ],
       );
 

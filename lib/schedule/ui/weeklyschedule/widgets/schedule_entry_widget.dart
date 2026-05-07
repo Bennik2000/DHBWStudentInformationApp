@@ -7,11 +7,11 @@ typedef ScheduleEntryTapCallback = Function(ScheduleEntry entry);
 
 class ScheduleEntryWidget extends StatelessWidget {
   final ScheduleEntry scheduleEntry;
-  final ScheduleEntryTapCallback onScheduleEntryTap;
+  final ScheduleEntryTapCallback? onScheduleEntryTap;
 
   const ScheduleEntryWidget({
-    Key key,
-    this.scheduleEntry,
+    Key? key,
+    required this.scheduleEntry,
     this.onScheduleEntryTap,
   }) : super(key: key);
 
@@ -24,13 +24,13 @@ class ScheduleEntryWidget extends StatelessWidget {
       elevation: 5,
       margin: const EdgeInsets.fromLTRB(1, 0, 1, 0),
       child: InkWell(
-        onTap: () {
-          if (onScheduleEntryTap != null) onScheduleEntryTap(scheduleEntry);
+        onTap: onScheduleEntryTap == null ? null : () {
+          onScheduleEntryTap!(scheduleEntry);
         },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
           child: Text(
-            scheduleEntry.title,
+            scheduleEntry.title ?? "",
             softWrap: true,
             overflow: TextOverflow.clip,
             textAlign: TextAlign.left,

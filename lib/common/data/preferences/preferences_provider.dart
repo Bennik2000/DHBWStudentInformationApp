@@ -58,16 +58,16 @@ class PreferencesProvider {
     return await _preferencesAccess.get('isCalendarSyncEnabled') ?? false;
   }
 
-  Future<void> setSelectedCalendar(Calendar selectedCalendar) async {
-    String selectedCalendarId = selectedCalendar?.id;
+  Future<void> setSelectedCalendar(Calendar? selectedCalendar) async {
+    String? selectedCalendarId = selectedCalendar?.id;
     await _preferencesAccess.set(
         'SelectedCalendarId', selectedCalendarId ?? '');
   }
 
-  Future<Calendar> getSelectedCalendar() async {
-    Calendar selectedCalendar;
-    String selectedCalendarId =
-        await _preferencesAccess.get('SelectedCalendarId') ?? null;
+  Future<Calendar?> getSelectedCalendar() async {
+    Calendar? selectedCalendar;
+    String? selectedCalendarId =
+        await _preferencesAccess.get('SelectedCalendarId');
     if (selectedCalendarId == null) return null;
     List<Calendar> availableCalendars =
         await CalendarAccess().queryWriteableCalendars();
@@ -93,7 +93,7 @@ class PreferencesProvider {
     await _preferencesAccess.set(IsFirstStartKey, isFirstStart);
   }
 
-  Future<String> getLastUsedLanguageCode() async {
+  Future<String?> getLastUsedLanguageCode() async {
     return await _preferencesAccess.get<String>(LastUsedLanguageCode);
   }
 
@@ -132,8 +132,8 @@ class PreferencesProvider {
   }
 
   Future<Credentials> loadDualisCredentials() async {
-    var username = await _secureStorageAccess.get(DualisUsername);
-    var password = await _secureStorageAccess.get(DualisPassword);
+    String? username = await _secureStorageAccess.get(DualisUsername);
+    String? password = await _secureStorageAccess.get(DualisPassword);
     return Credentials(username, password);
   }
 
@@ -147,10 +147,10 @@ class PreferencesProvider {
   }
 
   Future<void> setStoreDualisCredentials(bool value) async {
-    await _preferencesAccess.set(DualisStoreCredentials, value ?? false);
+    await _preferencesAccess.set(DualisStoreCredentials, value);
   }
 
-  Future<String> getLastViewedSemester() async {
+  Future<String?> getLastViewedSemester() async {
     return await _preferencesAccess.get<String>(LastViewedSemester);
   }
 
@@ -158,7 +158,7 @@ class PreferencesProvider {
     await _preferencesAccess.set(LastViewedSemester, lastViewedSemester);
   }
 
-  Future<String> getLastViewedDateEntryDatabase() async {
+  Future<String?> getLastViewedDateEntryDatabase() async {
     return await _preferencesAccess.get<String>(LastViewedDateEntryDatabase);
   }
 
@@ -166,7 +166,7 @@ class PreferencesProvider {
     await _preferencesAccess.set<String>(LastViewedDateEntryDatabase, value);
   }
 
-  Future<String> getLastViewedDateEntryYear() async {
+  Future<String?> getLastViewedDateEntryYear() async {
     return await _preferencesAccess.get<String>(LastViewedDateEntryYear);
   }
 
@@ -182,7 +182,7 @@ class PreferencesProvider {
     await _preferencesAccess.set<int>(ScheduleSourceType, value);
   }
 
-  Future<String> getIcalUrl() {
+  Future<String?> getIcalUrl() {
     return _preferencesAccess.get(ScheduleIcalUrl);
   }
 
@@ -190,7 +190,7 @@ class PreferencesProvider {
     return _preferencesAccess.set(ScheduleIcalUrl, url);
   }
 
-  Future<String> getMannheimScheduleId() {
+  Future<String?> getMannheimScheduleId() {
     return _preferencesAccess.get(MannheimScheduleId);
   }
 
@@ -227,7 +227,7 @@ class PreferencesProvider {
     return _preferencesAccess.set(key, value);
   }
 
-  Future<T> get<T>(String key) async {
+  Future<T?> get<T>(String key) async {
     return _preferencesAccess.get(key);
   }
 

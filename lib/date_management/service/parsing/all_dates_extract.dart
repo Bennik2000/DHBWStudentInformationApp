@@ -26,7 +26,7 @@ class AllDatesExtract {
     for (var a in dateContainingElement.nodes.sublist(0)) {
       var text = a.text;
 
-      var lines = text.split("\n");
+      var lines = text?.split("\n") ?? [];
 
       for (var line in lines) {
         var dateEntry = _parseDateEntryLine(line, databaseName);
@@ -38,12 +38,12 @@ class AllDatesExtract {
     }
 
     dateEntries
-        .sort((DateEntry e1, DateEntry e2) => e1.start?.compareTo(e2.start));
+        .sort((DateEntry e1, DateEntry e2) => e1.start!.compareTo(e2.start!));
 
     return dateEntries;
   }
 
-  DateEntry _parseDateEntryLine(String line, String databaseName) {
+  DateEntry? _parseDateEntryLine(String line, String databaseName) {
     var parts = line.split(';');
 
     if (parts.length != 5) {
@@ -64,7 +64,7 @@ class AllDatesExtract {
         end: date);
   }
 
-  DateTime _parseDateTime(String date, String time) {
+  DateTime? _parseDateTime(String date, String time) {
     if (time == "24:00") {
       time = "00:00";
     }

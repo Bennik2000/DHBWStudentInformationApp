@@ -12,8 +12,8 @@ class EnterIcalDialog extends EnterUrlDialog {
   EnterIcalDialog(this._preferencesProvider, this._scheduleSource);
 
   @override
-  Future<String> loadUrl() {
-    return _preferencesProvider.getIcalUrl();
+  Future<String> loadUrl() async {
+    return await _preferencesProvider.getIcalUrl() ?? "";
   }
 
   @override

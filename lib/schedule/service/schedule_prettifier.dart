@@ -28,8 +28,8 @@ class SchedulePrettifier {
     // In this case remove the online prefix and set the type correctly
 
     var newTitle = entry.title;
-    newTitle = newTitle.replaceFirst(onlinePrefixRegExp, "");
-    newTitle = newTitle.replaceFirst(onlineSuffixRegExp, "");
+    newTitle = newTitle?.replaceFirst(onlinePrefixRegExp, "");
+    newTitle = newTitle?.replaceFirst(onlineSuffixRegExp, "");
 
     if (newTitle == entry.title) {
       return entry;
@@ -46,7 +46,7 @@ class SchedulePrettifier {
 
     var titleRegex =
     RegExp("[A-Z]{3,}-?[A-Z]+[0-9]*[A-Z]*[0-9]*[\/]?[A-Z]*[0-9]*[ ]*-?");
-    var match = titleRegex.firstMatch(entry.title);
+    var match = titleRegex.firstMatch(entry.title ?? "");
 
     if (match != null && match.start == 0) {
       details = title.substring(0, match.end) + " - $details";

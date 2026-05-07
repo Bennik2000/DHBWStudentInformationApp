@@ -55,7 +55,7 @@ class ScheduleSourceProvider {
     };
 
     if (initializer.containsKey(scheduleSourceType)) {
-      scheduleSource = await initializer[scheduleSourceType]();
+      scheduleSource = await initializer[scheduleSourceType]!();
     }
 
     _currentScheduleSource = scheduleSource;
@@ -116,7 +116,7 @@ class ScheduleSourceProvider {
     var url = await _preferencesProvider.getIcalUrl();
 
     var ical = IcalScheduleSource();
-    ical.setIcalUrl(url);
+    ical.setIcalUrl(url ?? "");
 
     if (ical.canQuery()) {
       ScheduleSource source = ErrorReportScheduleSourceDecorator(ical);

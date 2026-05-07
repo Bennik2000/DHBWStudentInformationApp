@@ -17,15 +17,15 @@ class DateEntryProvider {
 
     if (parameters.includeFuture && parameters.includePast) {
       cachedEntries = await _dateEntryRepository.queryAllDateEntries(
-        parameters.databaseName,
-        parameters.year,
+        parameters.databaseName ?? "",
+        parameters.year ?? "",
       );
     } else {
       var now = DateTime.now();
       if (parameters.includeFuture) {
         var datesAfter = await _dateEntryRepository.queryDateEntriesAfter(
-          parameters.databaseName,
-          parameters.year,
+          parameters.databaseName ?? "",
+          parameters.year ?? "",
           now,
         );
         cachedEntries.addAll(datesAfter);
@@ -33,8 +33,8 @@ class DateEntryProvider {
 
       if (parameters.includePast) {
         var datesBefore = await _dateEntryRepository.queryDateEntriesBefore(
-          parameters.databaseName,
-          parameters.year,
+          parameters.databaseName ?? "",
+          parameters.year ?? "",
           now,
         );
         cachedEntries.addAll(datesBefore);
@@ -42,7 +42,7 @@ class DateEntryProvider {
     }
 
     cachedEntries.sort((DateEntry a1, DateEntry a2) =>
-        a1?.start?.compareTo(a2?.start));
+        a1.start?.compareTo(a2.start ?? DateTime(0)) ?? 0);
 
     print("Read cached ${cachedEntries.length} date entries");
 
@@ -59,8 +59,8 @@ class DateEntryProvider {
     );
 
     await _dateEntryRepository.deleteAllDateEntries(
-      parameters.databaseName,
-      parameters.year,
+      parameters.databaseName ?? "",
+      parameters.year ?? "",
     );
     await _dateEntryRepository.saveDateEntries(updatedEntries);
 
@@ -82,11 +82,11 @@ class DateEntryProvider {
         continue;
       }
 
-      if (dateEntry.start.isBefore(now) && !parameters.includePast) {
+      if ((dateEntry.start?.isBefore(now) ?? false) && !parameters.includePast) {
         continue;
       }
 
-      if (dateEntry.end.isAfter(now) && !parameters.includeFuture) {
+      if ((dateEntry.end?.isAfter(now) ?? false) && !parameters.includeFuture) {
         continue;
       }
 

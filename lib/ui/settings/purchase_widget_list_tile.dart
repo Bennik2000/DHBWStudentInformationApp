@@ -13,7 +13,7 @@ class PurchaseWidgetListTile extends StatefulWidget {
 
 class _PurchaseWidgetListTileState extends State<PurchaseWidgetListTile> {
   final InAppPurchaseManager inAppPurchaseManager;
-  SettingsViewModel model;
+  late SettingsViewModel model;
 
   bool isPurchasing = false;
 
@@ -34,7 +34,7 @@ class _PurchaseWidgetListTileState extends State<PurchaseWidgetListTile> {
     inAppPurchaseManager.removePurchaseCallback(null, purchaseCallback);
   }
 
-  void purchaseCallback(String productId, PurchaseResultEnum result) {
+  void purchaseCallback(String? productId, PurchaseResultEnum result) {
     if (!mounted) return;
 
     setState(() {
@@ -50,7 +50,7 @@ class _PurchaseWidgetListTileState extends State<PurchaseWidgetListTile> {
         "didPurchaseWidget",
         "areWidgetsSupported",
       ],
-    ).value;
+    )!.value;
 
     if (!model.areWidgetsSupported ||
         model.widgetPurchaseState == PurchaseStateEnum.Unknown ||
@@ -101,7 +101,7 @@ class _PurchaseWidgetListTileState extends State<PurchaseWidgetListTile> {
         ],
       );
     }
-    return null;
+    return const SizedBox.shrink();
   }
 
   void _purchaseClicked() async {

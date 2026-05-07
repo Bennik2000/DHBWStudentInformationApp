@@ -21,7 +21,7 @@ class _MannheimPageState extends State<MannheimPage> {
           child: Center(
             child: Text(
               L.of(context).onboardingMannheimTitle,
-              style: Theme.of(context).textTheme.headline4,
+              style: Theme.of(context).textTheme.headlineMedium,
               textAlign: TextAlign.center,
             ),
           ),
@@ -32,7 +32,7 @@ class _MannheimPageState extends State<MannheimPage> {
         ),
         Text(
           L.of(context).onboardingMannheimDescription,
-          style: Theme.of(context).textTheme.bodyText2,
+          style: Theme.of(context).textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),
         Expanded(
@@ -51,7 +51,7 @@ class SelectMannheimCourseWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return PropertyChangeConsumer<OnboardingStepViewModel, String>(
       builder:
-          (BuildContext context, OnboardingStepViewModel model, Set<Object> _) {
+          (BuildContext context, OnboardingStepViewModel? model, Set<String>? _) {
         var viewModel = model as MannheimViewModel;
 
         switch (viewModel.loadingState) {
@@ -89,7 +89,7 @@ class SelectMannheimCourseWidget extends StatelessWidget {
     int index,
     BuildContext context,
   ) {
-    var isSelected = viewModel.selectedCourse == viewModel.courses[index];
+    var isSelected = viewModel.selectedCourse == viewModel.courses![index];
 
     return ListTile(
       trailing: isSelected
@@ -99,15 +99,15 @@ class SelectMannheimCourseWidget extends StatelessWidget {
             )
           : null,
       title: Text(
-        viewModel.courses[index].name,
+        viewModel.courses![index].name,
         style: isSelected
             ? TextStyle(
                 color: Theme.of(context).colorScheme.secondary,
               )
             : null,
       ),
-      subtitle: Text(viewModel.courses[index].title),
-      onTap: () => viewModel.setSelectedCourse(viewModel.courses[index]),
+      subtitle: Text(viewModel.courses![index].title),
+      onTap: () => viewModel.setSelectedCourse(viewModel.courses![index]),
     );
   }
 

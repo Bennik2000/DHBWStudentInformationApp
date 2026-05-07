@@ -15,9 +15,9 @@ import 'package:provider/provider.dart';
 ///
 class PagerWidget extends StatefulWidget {
   final List<PageDefinition> pages;
-  final String pagesId;
+  final String? pagesId;
 
-  const PagerWidget({Key key, @required this.pages, this.pagesId})
+  const PagerWidget({Key? key, required this.pages, this.pagesId})
       : super(key: key);
 
   @override
@@ -27,7 +27,7 @@ class PagerWidget extends StatefulWidget {
 class _PagerWidgetState extends State<PagerWidget> {
   final PreferencesProvider preferencesProvider = KiwiContainer().resolve();
 
-  final String pagesId;
+  final String? pagesId;
   final List<PageDefinition> pages;
   int _currentPage = 0;
 
@@ -67,7 +67,7 @@ class _PagerWidgetState extends State<PagerWidget> {
     );
   }
 
-  Widget _wrapWithChangeNotifierProvider(Widget child, BaseViewModel value) {
+  Widget _wrapWithChangeNotifierProvider(Widget child, BaseViewModel? value) {
     if (value == null) return child;
 
     return ChangeNotifierProvider.value(
@@ -124,12 +124,12 @@ class PageDefinition {
   final Widget icon;
   final String text;
   final WidgetBuilder builder;
-  final BaseViewModel viewModel;
+  final BaseViewModel? viewModel;
 
   PageDefinition({
-    @required this.icon,
-    @required this.text,
-    @required this.builder,
+    required this.icon,
+    required this.text,
+    required this.builder,
     this.viewModel,
   });
 }

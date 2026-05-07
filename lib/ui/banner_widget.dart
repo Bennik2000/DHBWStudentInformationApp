@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 class BannerWidget extends StatelessWidget {
   final String message;
-  final String buttonText;
-  final VoidCallback onButtonTap;
+  final String? buttonText;
+  final VoidCallback? onButtonTap;
 
-  const BannerWidget({Key key, this.message, this.buttonText, this.onButtonTap})
+  const BannerWidget({Key? key, required this.message, this.buttonText, this.onButtonTap})
       : super(key: key);
 
   @override
@@ -37,7 +37,7 @@ class BannerWidget extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(0, 12, 0, 0),
                         child: TextButton(
-                          child: Text(buttonText),
+                          child: Text(buttonText!),
                           onPressed: onButtonTap,
                         ),
                       ),

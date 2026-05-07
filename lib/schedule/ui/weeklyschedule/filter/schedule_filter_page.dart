@@ -25,8 +25,8 @@ class ScheduleFilterPage extends StatelessWidget {
           elevation: 0,
           iconTheme: Theme.of(context).iconTheme,
           title: Text(L.of(context).filterTitle),
-          toolbarTextStyle: Theme.of(context).textTheme.bodyText2,
-          titleTextStyle: Theme.of(context).textTheme.headline6,
+          toolbarTextStyle: Theme.of(context).textTheme.bodyMedium,
+          titleTextStyle: Theme.of(context).textTheme.titleLarge,
         ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,20 +39,20 @@ class ScheduleFilterPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
                 L.of(context).filterDisplayedClasses,
-                style: Theme.of(context).textTheme.headline6,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             Expanded(
               child: PropertyChangeProvider<FilterViewModel, String>(
                 value: _viewModel,
                 child: PropertyChangeConsumer<FilterViewModel, String>(
-                    builder: (BuildContext _, FilterViewModel viewModel,
-                            Set<Object> ___) =>
+                    builder: (BuildContext _, FilterViewModel? viewModel,
+                            Set<String>? ___) =>
                         ListView.builder(
                           shrinkWrap: true,
-                          itemCount: viewModel.filterStates.length,
+                          itemCount: viewModel?.filterStates.length ?? 0,
                           itemBuilder: (context, index) =>
-                              FilterStateRow(viewModel.filterStates[index]),
+                              FilterStateRow(viewModel!.filterStates[index]),
                         )),
               ),
             )
@@ -87,9 +87,9 @@ class _FilterStateRowState extends State<FilterStateRow> {
   Widget build(BuildContext context) {
     return CheckboxListTile(
       value: isChecked,
-      onChanged: (checked) {
+      onChanged: (bool? checked) {
         setState(() {
-          isChecked = checked;
+          isChecked = checked ?? false;
           widget.filterState.isDisplayed = isChecked;
         });
       },

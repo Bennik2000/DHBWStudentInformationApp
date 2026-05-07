@@ -20,7 +20,7 @@ class ExamResultsPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
               child: Text(
                 L.of(context).dualisExamResultsTitle,
-                style: Theme.of(context).textTheme.headline6,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             Padding(
@@ -31,24 +31,24 @@ class ExamResultsPage extends StatelessWidget {
                   Text(L.of(context).dualisExamResultsSemesterSelect),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 0, 0, 0),
-                    child: PropertyChangeConsumer(
+                    child: PropertyChangeConsumer<StudyGradesViewModel, String>(
                       properties: const [
                         "currentSemesterName",
                         "allSemesterNames",
                       ],
                       builder: (
                         BuildContext context,
-                        StudyGradesViewModel model,
-                        Set properties,
+                        StudyGradesViewModel? model,
+                        Set<String>? properties,
                       ) =>
-                          DropdownButton(
-                        onChanged: (value) => model.loadSemester(value),
-                        value: model.currentSemesterName,
-                        items: (model.allSemesterNames ?? [])
+                          DropdownButton<String>(
+                        onChanged: (value) => model?.loadSemester(value ?? ''),
+                        value: model?.currentSemesterName,
+                        items: (model?.allSemesterNames ?? [])
                             .map(
-                              (n) => DropdownMenuItem(
-                                child: Text(n),
+                              (n) => DropdownMenuItem<String>(
                                 value: n,
+                                child: Text(n),
                               ),
                             )
                             .toList(),
@@ -58,15 +58,15 @@ class ExamResultsPage extends StatelessWidget {
                 ],
               ),
             ),
-            PropertyChangeConsumer(
+            PropertyChangeConsumer<StudyGradesViewModel, String>(
               properties: const ["currentSemester"],
               builder: (
                 BuildContext context,
-                StudyGradesViewModel model,
-                Set properties,
+                StudyGradesViewModel? model,
+                Set<String>? properties,
               ) =>
-                  model.currentSemester != null
-                      ? buildModulesColumn(context, model)
+                  model?.currentSemester != null
+                      ? buildModulesColumn(context, model!)
                       : const Padding(
                           padding: EdgeInsets.fromLTRB(0, 16, 0, 0),
                           child: Center(child: CircularProgressIndicator()),
@@ -81,7 +81,7 @@ class ExamResultsPage extends StatelessWidget {
   Widget buildModulesColumn(
       BuildContext context, StudyGradesViewModel viewModel) {
     return AnimatedSwitcher(
-      layoutBuilder: (Widget currentChild, List<Widget> previousChildren) {
+      layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
         List<Widget> children = previousChildren;
         if (currentChild != null)
           children = children.toList()..add(currentChild);
@@ -103,7 +103,7 @@ class ExamResultsPage extends StatelessWidget {
     var dataTables = <Widget>[];
 
     var isFirstModule = true;
-    for (var module in viewModel.currentSemester.modules) {
+    for (var module in viewModel.currentSemester?.modules ?? []) {
       dataTables.add(DataTable(
         horizontalMargin: 24,
         columnSpacing: 0,
@@ -131,11 +131,11 @@ class ExamResultsPage extends StatelessWidget {
               children: <Widget>[
                 Text(
                   exam.name ?? "",
-                  style: Theme.of(context).textTheme.caption,
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
                 Text(
                   exam.semester ?? "",
-                  style: Theme.of(context).textTheme.caption,
+                  style: Theme.of(context).textTheme.bodySmall,
                   textScaleFactor: exam.semester == "" ? 0 : 1,
                 ),
               ],
@@ -189,7 +189,7 @@ class ExamResultsPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(0, 0, 10, 16),
               child: Text(
                 (module.name ?? ""),
-                style: Theme.of(context).textTheme.subtitle2,
+                style: Theme.of(context).textTheme.titleSmall,
                 softWrap: true,
               ),
             ),

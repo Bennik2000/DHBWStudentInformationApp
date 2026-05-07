@@ -10,7 +10,7 @@ import 'package:http_client_helper/http_client_helper.dart' as http;
 
 class IcalScheduleSource extends ScheduleSource {
   final IcalParser _icalParser = IcalParser();
-  String _url;
+  String _url = "";
 
   void setIcalUrl(String url) {
     _url = url;
@@ -25,10 +25,10 @@ class IcalScheduleSource extends ScheduleSource {
   Future<ScheduleQueryResult> querySchedule(
     DateTime from,
     DateTime to, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
-    var response = await _makeRequest(_url, cancellationToken);
-    if (response == null) return null;
+    var response = await _makeRequest(_url, cancellationToken ?? CancellationToken());
+    if (response == null) return ScheduleQueryResult.fromEmpty();
 
     try {
       var body = utf8.decode(response.bodyBytes);
@@ -45,7 +45,7 @@ class IcalScheduleSource extends ScheduleSource {
     }
   }
 
-  Future<Response> _makeRequest(
+  Future<Response?> _makeRequest(
       String url, CancellationToken cancellationToken) async {
     url = url.replaceAll("webcal://", "https://");
 

@@ -20,11 +20,13 @@ class FakeAccountDualisScraperDecorator implements DualisScraper {
   final DualisScraper _fakeDualisScraper = FakeDataDualisScraper();
   final DualisScraper _originalDualisScraper;
 
-  DualisScraper _currentDualisScraper;
+  late DualisScraper _currentDualisScraper;
 
   FakeAccountDualisScraperDecorator(
     this._originalDualisScraper,
-  );
+  ) {
+    _currentDualisScraper = _originalDualisScraper;
+  }
 
   @override
   bool isLoggedIn() {
@@ -33,14 +35,14 @@ class FakeAccountDualisScraperDecorator implements DualisScraper {
 
   @override
   Future<List<DualisModule>> loadAllModules(
-      [CancellationToken cancellationToken]) {
+      [CancellationToken? cancellationToken]) {
     return _currentDualisScraper.loadAllModules();
   }
 
   @override
   Future<List<DualisExam>> loadModuleExams(
     String moduleDetailsUrl, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) {
     return _currentDualisScraper.loadModuleExams(
       moduleDetailsUrl,
@@ -62,7 +64,7 @@ class FakeAccountDualisScraperDecorator implements DualisScraper {
   @override
   Future<List<DualisModule>> loadSemesterModules(
     String semesterName, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) {
     return _currentDualisScraper.loadSemesterModules(
       semesterName,
@@ -72,7 +74,7 @@ class FakeAccountDualisScraperDecorator implements DualisScraper {
 
   @override
   Future<List<DualisSemester>> loadSemesters(
-      [CancellationToken cancellationToken]) {
+      [CancellationToken? cancellationToken]) {
     return _currentDualisScraper.loadSemesters(cancellationToken);
   }
 

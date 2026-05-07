@@ -2,7 +2,7 @@ import 'package:dhbwstudentapp/common/data/database_entity.dart';
 import 'package:dhbwstudentapp/date_management/model/date_entry.dart';
 
 class DateEntryEntity extends DatabaseEntity {
-  DateEntry _dateEntry;
+  late DateEntry _dateEntry;
 
   DateEntryEntity.fromModel(DateEntry dateEntry) {
     _dateEntry = dateEntry;
@@ -14,7 +14,7 @@ class DateEntryEntity extends DatabaseEntity {
 
   @override
   void fromMap(Map<String, dynamic> map) {
-    DateTime date;
+    DateTime? date;
     if (map["date"] != null) {
       date = DateTime.fromMillisecondsSinceEpoch(map["date"]);
     }

@@ -25,7 +25,7 @@ class CalendarSynchronizer {
               comment: element.details,
               databaseName: 'DHBW',
               description: element.title,
-              year: element.start.year.toString(),
+              year: element.start?.year.toString(),
               start: element.start,
               end: element.end);
           listDateEntries.add(date);
@@ -35,7 +35,7 @@ class CalendarSynchronizer {
           listDateEntries;
 
       if (await preferencesProvider.isCalendarSyncEnabled()) {
-        Calendar selectedCalendar =
+        Calendar? selectedCalendar =
             await preferencesProvider.getSelectedCalendar();
         if (selectedCalendar == null) return;
         CalendarAccess().addOrUpdateDates(listDateEntries, selectedCalendar);
@@ -47,7 +47,7 @@ class CalendarSynchronizer {
     Future.delayed(Duration(seconds: 10), () {
       if (!scheduleSourceProvider.didSetupCorrectly()) return;
       scheduleProvider.getUpdatedSchedule(
-        
+
         DateTime.now(),
         DateTime.now().add(Duration(days: 30)),
         CancellationToken(),

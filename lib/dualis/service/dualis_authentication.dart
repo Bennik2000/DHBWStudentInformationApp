@@ -16,27 +16,27 @@ import 'package:http/http.dart';
 class DualisAuthentication {
   final RegExp _tokenRegex = RegExp("ARGUMENTS=-N([0-9]{15})");
 
-  String _username;
-  String _password;
+  String? _username;
+  String? _password;
 
-  DualisUrls _dualisUrls;
-  DualisUrls get dualisUrls => _dualisUrls;
+  DualisUrls? _dualisUrls;
+  DualisUrls? get dualisUrls => _dualisUrls;
 
-  String _authToken;
-  Session _session;
+  String? _authToken;
+  Session? _session;
 
   LoginResult _loginState = LoginResult.LoggedOut;
   LoginResult get loginState => _loginState;
 
   Future<LoginResult> login(
-    String username,
-    String password,
+    String? username,
+    String? password,
     CancellationToken cancellationToken,
   ) async {
     username = username ?? this._username;
     password = password ?? this._password;
 
-    _dualisUrls = dualisUrls ?? DualisUrls();
+    _dualisUrls = _dualisUrls ?? DualisUrls();
 
     this._username = username;
     this._password = password;
@@ -44,8 +44,8 @@ class DualisAuthentication {
     _session = Session();
 
     var loginResponse = await _makeLoginRequest(
-      username,
-      password,
+      username ?? '',
+      password ?? '',
       cancellationToken,
     );
 
@@ -68,31 +68,31 @@ class DualisAuthentication {
       return loginState;
     }
 
-    var redirectPage = await _session.get(
+    var redirectPage = await _session!.get(
       redirectUrl,
       cancellationToken,
     );
 
-    dualisUrls.mainPageUrl = LoginRedirectUrlExtract().readRedirectUrl(
-      redirectPage,
+    _dualisUrls!.mainPageUrl = LoginRedirectUrlExtract().readRedirectUrl(
+      redirectPage ?? "",
       dualisEndpoint,
     );
 
-    if (dualisUrls.mainPageUrl == null) {
+    if (_dualisUrls!.mainPageUrl == null) {
       _loginState = LoginResult.LoginFailed;
       return loginState;
     }
 
-    _updateAccessToken(dualisUrls.mainPageUrl);
+    _updateAccessToken(_dualisUrls!.mainPageUrl!);
 
-    var mainPage = await _session.get(
-      dualisUrls.mainPageUrl,
+    var mainPage = await _session!.get(
+      _dualisUrls!.mainPageUrl!,
       cancellationToken,
     );
 
     UrlsFromMainPageExtract().parseMainPage(
-      mainPage,
-      dualisUrls,
+      mainPage ?? "",
+      _dualisUrls!,
       dualisEndpoint,
     );
 
@@ -100,10 +100,10 @@ class DualisAuthentication {
     return loginState;
   }
 
-  Future<Response> _makeLoginRequest(
+  Future<Response?> _makeLoginRequest(
     String user,
     String password, [
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
     var loginUrl = dualisEndpoint + "/scripts/mgrqispi.dll";
 
@@ -121,7 +121,7 @@ class DualisAuthentication {
     };
 
     try {
-      var loginResponse = await _session.rawPost(
+      var loginResponse = await _session!.rawPost(
         loginUrl,
         data,
         cancellationToken,
@@ -138,26 +138,26 @@ class DualisAuthentication {
   /// This method handles the authentication cookie and token. If the session
   /// timed out, it will renew the session by logging in again
   ///
-  Future<String> authenticatedGet(
+  Future<String?> authenticatedGet(
     String url,
     CancellationToken cancellationToken,
   ) async {
-    var result = await _session.get(
+    var result = await _session!.get(
       _fillUrlWithAuthToken(url),
       cancellationToken,
     );
 
-    cancellationToken?.throwIfCancelled();
+    cancellationToken.throwIfCancelled();
 
-    if (!TimeoutExtract().isTimeoutErrorPage(result) &&
-        !AccessDeniedExtract().isAccessDeniedPage(result)) {
+    if (!TimeoutExtract().isTimeoutErrorPage(result ?? "") &&
+        !AccessDeniedExtract().isAccessDeniedPage(result ?? "")) {
       return result;
     }
 
     var loginResult = await login(_username, _password, cancellationToken);
 
     if (loginResult == LoginResult.LoggedIn) {
-      return await _session.get(
+      return await _session!.get(
         _fillUrlWithAuthToken(url),
         cancellationToken,
       );
@@ -167,9 +167,9 @@ class DualisAuthentication {
   }
 
   Future<void> logout([
-    CancellationToken cancellationToken,
+    CancellationToken? cancellationToken,
   ]) async {
-    var logoutRequest = _session.get(dualisUrls.logoutUrl, cancellationToken);
+    var logoutRequest = _session?.get(_dualisUrls?.logoutUrl ?? '', cancellationToken);
 
     _session = null;
     _dualisUrls = null;
@@ -199,7 +199,7 @@ class DualisAuthentication {
   ///
   String _fillUrlWithAuthToken(String url) {
     var match = _tokenRegex.firstMatch(url);
-    if (match != null) {
+    if (match != null && _authToken != null) {
       return url.replaceRange(
           match.start, match.end, "ARGUMENTS=-N$_authToken");
     }

@@ -9,7 +9,7 @@ import 'package:intl/intl.dart';
 class DailyScheduleEntryWidget extends StatelessWidget {
   final ScheduleEntry scheduleEntry;
 
-  const DailyScheduleEntryWidget({Key key, this.scheduleEntry})
+  const DailyScheduleEntryWidget({Key? key, required this.scheduleEntry})
       : super(key: key);
 
   @override
@@ -18,8 +18,8 @@ class DailyScheduleEntryWidget extends StatelessWidget {
 
     var timeFormatter = DateFormat.Hm(L.of(context).locale.languageCode);
 
-    var startTime = timeFormatter.format(scheduleEntry.start);
-    var endTime = timeFormatter.format(scheduleEntry.end);
+    var startTime = timeFormatter.format(scheduleEntry.start ?? DateTime.now());
+    var endTime = timeFormatter.format(scheduleEntry.end ?? DateTime.now());
 
     return IntrinsicHeight(
       child: Row(
@@ -70,7 +70,7 @@ class DailyScheduleEntryWidget extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
                       child: Text(
-                        scheduleEntry.title,
+                        scheduleEntry.title ?? "",
                         style: textStyleDailyScheduleEntryWidgetTitle(context),
                       ),
                     ),
@@ -80,7 +80,7 @@ class DailyScheduleEntryWidget extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              scheduleEntry.professor,
+                              scheduleEntry.professor ?? "",
                               style: textStyleDailyScheduleEntryWidgetProfessor(
                                   context),
                             ),

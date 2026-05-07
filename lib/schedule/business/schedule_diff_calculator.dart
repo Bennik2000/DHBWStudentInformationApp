@@ -36,8 +36,15 @@ class ScheduleDiffCalculator {
     ScheduleEntry entry1,
     ScheduleEntry entry2,
   ) {
-    return entry1.start.isAtSameMomentAs(entry2.start) &&
-        entry1.end.isAtSameMomentAs(entry2.end) &&
+    final start1 = entry1.start;
+    final start2 = entry2.start;
+    final end1 = entry1.end;
+    final end2 = entry2.end;
+    if (start1 == null || start2 == null || end1 == null || end2 == null) {
+      return false;
+    }
+    return start1.isAtSameMomentAs(start2) &&
+        end1.isAtSameMomentAs(end2) &&
         entry1.type == entry2.type &&
         (entry1.room ?? "") == (entry2.room ?? "") &&
         (entry1.details ?? "") == (entry2.details ?? "") &&
@@ -51,8 +58,8 @@ class ScheduleDiffCalculator {
   ) {
     var allDistinctTitles = <String>[];
 
-    allDistinctTitles.addAll(addedEntries.map((ScheduleEntry e) => e.title));
-    allDistinctTitles.addAll(removedEntries.map((ScheduleEntry e) => e.title));
+    allDistinctTitles.addAll(addedEntries.map((ScheduleEntry e) => e.title ?? ""));
+    allDistinctTitles.addAll(removedEntries.map((ScheduleEntry e) => e.title ?? ""));
     allDistinctTitles = allDistinctTitles.toSet().toList();
 
     var updatedEntries = <UpdatedEntry>[];
@@ -146,11 +153,16 @@ class ScheduleDiffCalculator {
   ScheduleEntry _findNearestElementByStart(
       List<ScheduleEntry> elements, ScheduleEntry reference) {
     ScheduleEntry nearestElement = elements[0];
-    Duration minimalDifference =
-        reference.start.difference(nearestElement.start).abs();
+    final refStart = reference.start;
+    final nearestStart = nearestElement.start;
+    Duration minimalDifference = (refStart != null && nearestStart != null)
+        ? refStart.difference(nearestStart).abs()
+        : Duration.zero;
 
     for (var newElement in elements) {
-      var difference = reference.start.difference(newElement.start).abs();
+      final newStart = newElement.start;
+      if (refStart == null || newStart == null) continue;
+      var difference = refStart.difference(newStart).abs();
 
       if (difference < minimalDifference) {
         nearestElement = newElement;
@@ -166,7 +178,11 @@ class ScheduleDiff {
   final List<ScheduleEntry> removedEntries;
   final List<UpdatedEntry> updatedEntries;
 
-  ScheduleDiff({this.addedEntries, this.removedEntries, this.updatedEntries});
+  ScheduleDiff({
+    required this.addedEntries,
+    required this.removedEntries,
+    required this.updatedEntries,
+  });
 
   bool didSomethingChange() {
     return addedEntries.isNotEmpty ||

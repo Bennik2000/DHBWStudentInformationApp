@@ -10,7 +10,7 @@ import 'package:kiwi/kiwi.dart';
 import 'package:property_change_notifier/property_change_notifier.dart';
 
 class DualisNavigationEntry extends NavigationEntry {
-  StudyGradesViewModel _viewModel;
+  StudyGradesViewModel? _viewModel;
 
   @override
   Widget icon(BuildContext context) {
@@ -31,7 +31,7 @@ class DualisNavigationEntry extends NavigationEntry {
       );
     }
 
-    return _viewModel;
+    return _viewModel!;
   }
 
   @override
@@ -43,11 +43,11 @@ class DualisNavigationEntry extends NavigationEntry {
   List<Widget> appBarActions(BuildContext context) {
     initViewModel();
     return [
-      PropertyChangeProvider<StudyGradesViewModel, Object>(
-        value: _viewModel,
-        child: PropertyChangeConsumer(
-          builder: (BuildContext _, StudyGradesViewModel __, Set<Object> ___) =>
-              _viewModel.loginState != LoginState.LoggedIn
+      PropertyChangeProvider<StudyGradesViewModel, String>(
+        value: _viewModel!,
+        child: PropertyChangeConsumer<StudyGradesViewModel, String>(
+          builder: (BuildContext _, StudyGradesViewModel? __, Set<String>? ___) =>
+              _viewModel?.loginState != LoginState.LoggedIn
                   ? IconButton(
                       icon: Icon(Icons.help_outline),
                       onPressed: () async {
@@ -58,7 +58,7 @@ class DualisNavigationEntry extends NavigationEntry {
                   : IconButton(
                       icon: const Icon(CustomIcons.logout),
                       onPressed: () async {
-                        await _viewModel.logout();
+                        await _viewModel?.logout();
                       },
                       tooltip: L.of(context).logoutButtonTooltip,
                     ),

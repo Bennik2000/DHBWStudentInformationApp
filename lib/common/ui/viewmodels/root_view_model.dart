@@ -5,10 +5,10 @@ import 'package:dhbwstudentapp/common/ui/viewmodels/base_view_model.dart';
 class RootViewModel extends BaseViewModel {
   final PreferencesProvider _preferencesProvider;
 
-  AppTheme _appTheme;
+  AppTheme _appTheme = AppTheme.System;
   AppTheme get appTheme => _appTheme;
 
-  bool _isOnboarding;
+  bool _isOnboarding = false;
   bool get isOnboarding => _isOnboarding;
 
   RootViewModel(this._preferencesProvider);

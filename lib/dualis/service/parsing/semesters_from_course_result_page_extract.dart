@@ -30,10 +30,10 @@ class SemestersFromCourseResultPageExtract {
     var semesters = <DualisSemester>[];
 
     for (var option in semesterSelector.getElementsByTagName("option")) {
-      var id = option.attributes["value"];
+      var id = option.attributes["value"] ?? "";
       var name = option.innerHtml;
 
-      String detailsUrl;
+      String? detailsUrl;
 
       if (url != null) {
         detailsUrl = url + id;
@@ -41,7 +41,7 @@ class SemestersFromCourseResultPageExtract {
 
       semesters.add(DualisSemester(
         name,
-        detailsUrl,
+        detailsUrl ?? "",
         [],
       ));
     }
@@ -49,7 +49,7 @@ class SemestersFromCourseResultPageExtract {
     return semesters;
   }
 
-  String _extractSemesterDetailUrlPart(
+  String? _extractSemesterDetailUrlPart(
     Element semesterSelector,
     String endpointUrl,
   ) {
@@ -57,7 +57,7 @@ class SemestersFromCourseResultPageExtract {
 
     var regExp = RegExp("'([A-z0-9]*)'");
 
-    var matches = regExp.allMatches(dropDownSemesterSelector).toList();
+    var matches = regExp.allMatches(dropDownSemesterSelector ?? "").toList();
 
     if (matches.length != 4) return null;
 

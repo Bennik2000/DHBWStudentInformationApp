@@ -34,13 +34,13 @@ class ScheduleEntryRepository {
     return schedule;
   }
 
-  Future<ScheduleEntry> queryExistingScheduleEntry(ScheduleEntry entry) async {
+  Future<ScheduleEntry?> queryExistingScheduleEntry(ScheduleEntry entry) async {
     var rows = await _database.queryRows(
       ScheduleEntryEntity.tableName(),
       where: "start=? AND end=? AND title=? AND details=? AND professor=?",
       whereArgs: [
-        entry.start.millisecondsSinceEpoch,
-        entry.end.millisecondsSinceEpoch,
+        entry.start?.millisecondsSinceEpoch ?? 0,
+        entry.end?.millisecondsSinceEpoch ?? 0,
         entry.title,
         entry.details,
         entry.professor,
@@ -52,7 +52,7 @@ class ScheduleEntryRepository {
     return ScheduleEntryEntity.fromMap(rows[0]).asScheduleEntry();
   }
 
-  Future<ScheduleEntry> queryNextScheduleEntry(DateTime dateTime) async {
+  Future<ScheduleEntry?> queryNextScheduleEntry(DateTime dateTime) async {
     var nextScheduleEntry = await _database.queryRows(
       ScheduleEntryEntity.tableName(),
       where: "start>?",
@@ -104,7 +104,9 @@ class ScheduleEntryRepository {
   }
 
   Future<void> deleteScheduleEntry(ScheduleEntry entry) async {
-    await _database.delete(ScheduleEntryEntity.tableName(), entry.id);
+    if (entry.id != null) {
+      await _database.delete(ScheduleEntryEntity.tableName(), entry.id!);
+    }
   }
 
   Future<void> deleteScheduleEntriesBetween(

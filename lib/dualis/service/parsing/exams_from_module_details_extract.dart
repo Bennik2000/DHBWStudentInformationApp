@@ -19,8 +19,8 @@ class ExamsFromModuleDetailsExtract {
     var tableExams = getElementByTagName(document, "tbody");
     var tableExamsRows = tableExams.getElementsByTagName("tr");
 
-    String currentTry;
-    String currentModule;
+    String currentTry = "";
+    String currentModule = "";
 
     var exams = <DualisExam>[];
 

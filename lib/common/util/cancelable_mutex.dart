@@ -3,16 +3,16 @@ import 'cancellation_token.dart';
 
 class CancelableMutex {
   final Mutex _mutex = Mutex();
-  CancellationToken _token;
-  CancellationToken get token => _token;
+  CancellationToken? _token;
+  CancellationToken get token => _token ?? CancellationToken();
 
   void cancel() {
     _token?.cancel();
   }
 
   Future acquireAndCancelOther() async {
-    if (!(token?.isCancelled() ?? false)) {
-      token?.cancel();
+    if (!(_token?.isCancelled() ?? false)) {
+      _token?.cancel();
     }
 
     await _mutex.acquire();

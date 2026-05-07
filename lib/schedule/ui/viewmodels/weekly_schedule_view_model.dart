@@ -18,11 +18,11 @@ class WeeklyScheduleViewModel extends BaseViewModel {
   final ScheduleProvider scheduleProvider;
   final ScheduleSourceProvider scheduleSourceProvider;
 
-  DateTime currentDateStart;
-  DateTime currentDateEnd;
+  DateTime currentDateStart = DateTime.now();
+  DateTime currentDateEnd = DateTime.now();
 
-  DateTime clippedDateStart;
-  DateTime clippedDateEnd;
+  DateTime clippedDateStart = DateTime.now();
+  DateTime clippedDateEnd = DateTime.now();
 
   bool didUpdateScheduleIntoFuture = true;
 
@@ -33,24 +33,24 @@ class WeeklyScheduleViewModel extends BaseViewModel {
 
   bool get hasQueryErrors => _hasQueryErrors;
 
-  VoidCallback _queryFailedCallback;
+  VoidCallback? _queryFailedCallback;
 
   bool updateFailed = false;
 
   bool isUpdating = false;
-  Schedule weekSchedule;
+  Schedule? weekSchedule;
 
-  String scheduleUrl;
+  String? scheduleUrl;
 
   DateTime get now => DateTime.now();
 
-  Timer _errorResetTimer;
-  Timer _updateNowTimer;
+  Timer? _errorResetTimer;
+  Timer? _updateNowTimer;
 
   final CancelableMutex _updateMutex = CancelableMutex();
 
-  DateTime lastRequestedStart;
-  DateTime lastRequestedEnd;
+  DateTime lastRequestedStart = DateTime.now();
+  DateTime lastRequestedEnd = DateTime.now();
 
   WeeklyScheduleViewModel(
     this.scheduleProvider,
@@ -80,26 +80,26 @@ class WeeklyScheduleViewModel extends BaseViewModel {
     if (setupSuccess) await updateSchedule(currentDateStart, currentDateEnd);
   }
 
-  void _setSchedule(Schedule schedule, DateTime start, DateTime end) {
+  void _setSchedule(Schedule? schedule, DateTime start, DateTime end) {
     weekSchedule = schedule;
-    didUpdateScheduleIntoFuture = currentDateStart?.isBefore(start) ?? true;
+    didUpdateScheduleIntoFuture = currentDateStart.isBefore(start);
     currentDateStart = start;
     currentDateEnd = end;
 
     if (weekSchedule != null) {
-      var scheduleStart = weekSchedule.getStartDate();
-      var scheduleEnd = weekSchedule.getEndDate();
+      var scheduleStart = weekSchedule!.getStartDate();
+      var scheduleEnd = weekSchedule!.getEndDate();
 
       if (scheduleStart == null && scheduleEnd == null) {
         clippedDateStart = toDayOfWeek(start, DateTime.monday);
         clippedDateEnd = toDayOfWeek(start, DateTime.friday);
       } else {
-        clippedDateStart = toDayOfWeek(scheduleStart, DateTime.monday);
-        clippedDateEnd = toDayOfWeek(scheduleEnd, DateTime.friday);
+        clippedDateStart = toDayOfWeek(scheduleStart ?? start, DateTime.monday);
+        clippedDateEnd = toDayOfWeek(scheduleEnd ?? start, DateTime.friday);
       }
 
       if (scheduleEnd?.isAfter(clippedDateEnd) ?? false)
-        clippedDateEnd = scheduleEnd;
+        clippedDateEnd = scheduleEnd!;
 
       displayStartHour = weekSchedule?.getStartTime()?.hour ?? 23;
       displayStartHour = min(7, displayStartHour);
@@ -178,7 +178,7 @@ class WeeklyScheduleViewModel extends BaseViewModel {
     cancellationToken.throwIfCancelled();
 
     if (updatedSchedule?.schedule != null) {
-      var schedule = updatedSchedule.schedule;
+      var schedule = updatedSchedule!.schedule!;
 
       _setSchedule(schedule, start, end);
 
@@ -202,7 +202,7 @@ class WeeklyScheduleViewModel extends BaseViewModel {
     print("Refreshing done");
   }
 
-  Future<ScheduleQueryResult> _readScheduleFromService(
+  Future<ScheduleQueryResult?> _readScheduleFromService(
     DateTime start,
     DateTime end,
     CancellationToken token,
@@ -220,7 +220,7 @@ class WeeklyScheduleViewModel extends BaseViewModel {
 
   void _cancelErrorInFuture() {
     if (_errorResetTimer != null) {
-      _errorResetTimer.cancel();
+      _errorResetTimer!.cancel();
     }
 
     _errorResetTimer = Timer(
@@ -233,7 +233,7 @@ class WeeklyScheduleViewModel extends BaseViewModel {
   }
 
   void ensureUpdateNowTimerRunning() {
-    if (_updateNowTimer == null || !_updateNowTimer.isActive) {
+    if (_updateNowTimer == null || !_updateNowTimer!.isActive) {
       _updateNowTimer = Timer.periodic(const Duration(minutes: 1), (_) {
         notifyListeners("now");
       });

@@ -2,10 +2,10 @@ import 'package:dhbwstudentapp/dualis/model/exam.dart';
 import 'package:flutter/material.dart';
 
 class GradeStateIcon extends StatelessWidget {
-  final ExamState state;
+  final ExamState? state;
 
   const GradeStateIcon({
-    Key key,
+    Key? key,
     this.state,
   }) : super(key: key);
 
@@ -18,8 +18,8 @@ class GradeStateIcon extends StatelessWidget {
         return const Icon(Icons.close, color: Colors.red);
       case ExamState.Pending:
         return Container();
+      default:
+        return Container();
     }
-
-    return Container();
   }
 }

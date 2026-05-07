@@ -22,7 +22,7 @@ class _IcalUrlPageState extends State<IcalUrlPage> {
           child: Center(
             child: Text(
               L.of(context).onboardingIcalPageTitle,
-              style: Theme.of(context).textTheme.headline4,
+              style: Theme.of(context).textTheme.headlineMedium,
               textAlign: TextAlign.center,
             ),
           ),
@@ -33,15 +33,15 @@ class _IcalUrlPageState extends State<IcalUrlPage> {
         ),
         Text(
           L.of(context).onboardingIcalPageDescription,
-          style: Theme.of(context).textTheme.bodyText2,
+          style: Theme.of(context).textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(0, 32, 0, 0),
             child: PropertyChangeConsumer<OnboardingStepViewModel, String>(
-              builder: (BuildContext context, OnboardingStepViewModel model,
-                  Set<Object> _) {
+              builder: (BuildContext context, OnboardingStepViewModel? model,
+                  Set<String>? _) {
                 var viewModel = model as IcalUrlViewModel;
 
                 if (_urlTextController.text != viewModel.url)

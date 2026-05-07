@@ -81,26 +81,25 @@ class ColorPalettes {
 
     var themeData = ThemeData(
       brightness: brightness,
-      toggleableActiveColor:
-          isDark ? ColorPalettes.main[700] : ColorPalettes.main[600],
-      colorScheme:
-          ColorScheme.fromSwatch(primarySwatch: ColorPalettes.main).copyWith(
-        secondary: ColorPalettes.main[500],
+      colorScheme: ColorScheme.fromSwatch(
+        primarySwatch: ColorPalettes.main,
         brightness: brightness,
+      ).copyWith(
+        secondary: ColorPalettes.main[500],
       ),
     );
 
     return themeData.copyWith(
       snackBarTheme: themeData.snackBarTheme.copyWith(
         backgroundColor: isDark ? Color(0xff363635) : Color(0xfffafafa),
-        contentTextStyle: themeData.textTheme.bodyText1.copyWith(
+        contentTextStyle: themeData.textTheme.bodyLarge?.copyWith(
           color:
-              isDark ? Color(0xffe4e4e4) : themeData.textTheme.bodyText1.color,
+              isDark ? Color(0xffe4e4e4) : themeData.textTheme.bodyLarge?.color,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          primary: ColorPalettes.main,
+          foregroundColor: ColorPalettes.main,
           padding: EdgeInsets.symmetric(horizontal: 16.0),
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(4.0)),

@@ -25,26 +25,26 @@ class StudyGradesViewModel extends BaseViewModel {
   LoginState _loginState = LoginState.LoggedOut;
   LoginState get loginState => _loginState;
 
-  StudyGrades _studyGrades;
-  StudyGrades get studyGrades => _studyGrades;
+  StudyGrades? _studyGrades;
+  StudyGrades? get studyGrades => _studyGrades;
   final CancelableMutex _studyGradesCancellationToken = CancelableMutex();
 
-  List<Module> _allModules;
-  List<Module> get allModules => _allModules;
+  List<Module>? _allModules;
+  List<Module>? get allModules => _allModules;
   final CancelableMutex _allModulesCancellationToken = CancelableMutex();
 
-  List<String> _semesterNames;
-  List<String> get allSemesterNames => _semesterNames;
+  List<String>? _semesterNames;
+  List<String>? get allSemesterNames => _semesterNames;
   final CancelableMutex _semesterNamesCancellationToken = CancelableMutex();
 
-  Semester _currentSemester;
-  Semester get currentSemester => _currentSemester;
+  Semester? _currentSemester;
+  Semester? get currentSemester => _currentSemester;
   final CancelableMutex _currentSemesterCancellationToken = CancelableMutex();
 
-  String _currentSemesterName;
-  String get currentSemesterName => _currentSemesterName;
+  String? _currentSemesterName;
+  String? get currentSemesterName => _currentSemesterName;
 
-  String _currentLoadingSemesterName;
+  String? _currentLoadingSemesterName;
 
   StudyGradesViewModel(this._preferencesProvider, this._dualisService);
 
@@ -55,8 +55,8 @@ class StudyGradesViewModel extends BaseViewModel {
 
     try {
       var result = await _dualisService.login(
-        credentials.username,
-        credentials.password,
+        credentials.username ?? "",
+        credentials.password ?? "",
       );
 
       success = result == LoginResult.LoggedIn;
@@ -211,14 +211,14 @@ class StudyGradesViewModel extends BaseViewModel {
 
   Future _loadInitialSemester() async {
     if (_semesterNames == null) return;
-    if (_semesterNames.isEmpty) return;
+    if (_semesterNames!.isEmpty) return;
 
     var lastViewedSemester = await _preferencesProvider.getLastViewedSemester();
 
-    if (_semesterNames.contains(lastViewedSemester)) {
-      loadSemester(lastViewedSemester);
+    if (_semesterNames!.contains(lastViewedSemester)) {
+      loadSemester(lastViewedSemester ?? "");
     } else {
-      loadSemester(_semesterNames.first);
+      loadSemester(_semesterNames!.first);
     }
   }
 

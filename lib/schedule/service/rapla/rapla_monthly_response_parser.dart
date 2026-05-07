@@ -12,12 +12,12 @@ class RaplaMonthlyResponseParser {
   static ScheduleQueryResult parseMonthlyTable(
     Element monthTable,
   ) {
-    var title = monthTable.parent.getElementsByClassName("title");
+    var title = monthTable.parent?.getElementsByClassName("title") ?? [];
 
     var monthAndYear = title[0].text;
     var yearString = monthAndYear.split(" ")[1];
-    var year = int.tryParse(yearString);
-    var month = _monthStringToDateTime(monthAndYear);
+    var year = int.tryParse(yearString) ?? DateTime.now().year;
+    var month = _monthStringToDateTime(monthAndYear) ?? DateTime.now().month;
 
     var dayCells = monthTable.getElementsByClassName("month_cell");
 
@@ -31,7 +31,7 @@ class RaplaMonthlyResponseParser {
       if (dayNumber.isEmpty || dayEntries.isEmpty) continue;
 
       var dayNumberString = dayNumber[0].text;
-      var day = int.tryParse(dayNumberString);
+      var day = int.tryParse(dayNumberString) ?? 1;
 
       for (var dayEntry in dayEntries) {
         try {
@@ -50,7 +50,7 @@ class RaplaMonthlyResponseParser {
     return ScheduleQueryResult(Schedule.fromList(allEntries), parseErrors);
   }
 
-  static int _monthStringToDateTime(String monthAndYear) {
+  static int? _monthStringToDateTime(String monthAndYear) {
     var monthString = monthAndYear.split(" ")[0];
     var monthNames = {
       "Januar": DateTime.january,
@@ -67,7 +67,6 @@ class RaplaMonthlyResponseParser {
       "Dezember": DateTime.december,
     };
 
-    var month = monthNames[monthString];
-    return month;
+    return monthNames[monthString];
   }
 }

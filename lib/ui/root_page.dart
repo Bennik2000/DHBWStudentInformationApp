@@ -1,3 +1,4 @@
+import 'package:dhbwstudentapp/common/data/preferences/app_theme_enum.dart';
 import 'package:dhbwstudentapp/common/i18n/localizations.dart';
 import 'package:dhbwstudentapp/common/logging/analytics.dart';
 import 'package:dhbwstudentapp/common/ui/colors.dart';
@@ -16,7 +17,7 @@ import 'package:property_change_notifier/property_change_notifier.dart';
 class RootPage extends StatefulWidget {
   final RootViewModel rootViewModel;
 
-  const RootPage({Key key, this.rootViewModel}) : super(key: key);
+  const RootPage({Key? key, required this.rootViewModel}) : super(key: key);
 
   @override
   _RootPageState createState() => _RootPageState(rootViewModel);
@@ -35,11 +36,17 @@ class _RootPageState extends State<RootPage> {
   @override
   Widget build(BuildContext context) {
     return PropertyChangeProvider<RootViewModel, String>(
-      child: PropertyChangeConsumer(
+      child: PropertyChangeConsumer<RootViewModel, String>(
         properties: const ["appTheme", "isOnboarding"],
-        builder: (BuildContext context, RootViewModel model, Set properties) =>
+        builder: (BuildContext context, RootViewModel? model, Set<String>? properties) =>
             MaterialApp(
-          theme: ColorPalettes.buildTheme(model.appTheme),
+          theme: ColorPalettes.buildTheme(AppTheme.Light),
+          darkTheme: ColorPalettes.buildTheme(AppTheme.Dark),
+          themeMode: {
+            AppTheme.Light: ThemeMode.light,
+            AppTheme.Dark: ThemeMode.dark,
+            AppTheme.System: ThemeMode.system,
+          }[model?.appTheme ?? rootViewModel.appTheme] ?? ThemeMode.system,
           initialRoute: rootViewModel.isOnboarding ? "onboarding" : "main",
           navigatorKey: NavigatorKey.rootKey,
           navigatorObservers: [rootNavigationObserver],

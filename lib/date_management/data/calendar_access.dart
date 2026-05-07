@@ -24,9 +24,9 @@ class CalendarAccess {
     try {
       var permissionsGranted = await _deviceCalendarPlugin.hasPermissions();
 
-      if (permissionsGranted.isSuccess && !permissionsGranted.data) {
+      if (permissionsGranted.isSuccess && permissionsGranted.data == false) {
         permissionsGranted = await _deviceCalendarPlugin.requestPermissions();
-        if (!permissionsGranted.isSuccess || !permissionsGranted.data) {
+        if (!permissionsGranted.isSuccess || permissionsGranted.data != true) {
           return CalendarPermission.PermissionDenied;
         }
       }
@@ -43,7 +43,7 @@ class CalendarAccess {
     final calendarsResult = await _deviceCalendarPlugin.retrieveCalendars();
     var writeableCalendars = <Calendar>[];
     for (var calendar in calendarsResult?.data ?? <Calendar>[]) {
-      if (!calendar.isReadOnly) {
+      if (calendar.isReadOnly != true) {
         writeableCalendars.add(calendar);
       }
     }
@@ -55,7 +55,7 @@ class CalendarAccess {
     List<DateEntry> dateEntries,
     Calendar calendar,
   ) async {
-    if ((dateEntries ?? []).isEmpty) return;
+    if (dateEntries.isEmpty) return;
 
     var existingEvents =
         await _getExistingEventsFromCalendar(dateEntries, calendar);
@@ -71,15 +71,23 @@ class CalendarAccess {
     // createOrUpdateEvent(...) works
     var id = _getIdOfExistingEvent(existingEvents, entry);
 
-    var isAllDay, start, end;
-    if (entry.start.isAtSameMomentAs(entry.end)) {
-      isAllDay = isAtMidnight(entry.start);
-      start = entry.start;
+    bool isAllDay;
+    DateTime start;
+    DateTime end;
+
+    final entryStart = entry.start;
+    final entryEnd = entry.end;
+
+    if (entryStart == null || entryEnd == null) return;
+
+    if (entryStart.isAtSameMomentAs(entryEnd)) {
+      isAllDay = isAtMidnight(entryStart);
+      start = entryStart;
       end = isAllDay ? start : start.add(const Duration(minutes: 30));
     } else {
       isAllDay = false;
-      start = entry.start;
-      end = entry.end;
+      start = entryStart;
+      end = entryEnd;
     }
 
 
@@ -95,11 +103,11 @@ class CalendarAccess {
     ));
   }
 
-  String _getIdOfExistingEvent(List<Event> existingEvents, DateEntry entry) {
+  String? _getIdOfExistingEvent(List<Event> existingEvents, DateEntry entry) {
     var existingEvent = existingEvents
-        .where((element) => (element.title == entry.description && element.start.toUtc().isAtSameMomentAs(entry.start.toUtc())))
+        .where((element) => (element.title == entry.description && element.start != null && entry.start != null && element.start!.toUtc().isAtSameMomentAs(entry.start!.toUtc())))
         .toList();
-    String id;
+    String? id;
 
     if (existingEvent.isNotEmpty) {
       id = existingEvent[0].eventId;
@@ -122,7 +130,7 @@ class CalendarAccess {
     var existingEvents = <Event>[];
 
     if (existingEventsResult.isSuccess) {
-      existingEvents = existingEventsResult.data.toList();
+      existingEvents = existingEventsResult.data?.toList() ?? [];
     }
     return existingEvents;
   }
@@ -131,7 +139,9 @@ class CalendarAccess {
     var firstEntry = entries[0];
 
     for (var entry in entries) {
-      if (entry.end.isBefore(firstEntry?.end)) {
+      final entryEnd = entry.end;
+      final firstEnd = firstEntry.end;
+      if (entryEnd != null && firstEnd != null && entryEnd.isBefore(firstEnd)) {
         firstEntry = entry;
       }
     }
@@ -143,7 +153,9 @@ class CalendarAccess {
     var lastEntry = entries[0];
 
     for (var entry in entries) {
-      if (entry.end.isAfter(lastEntry.end)) {
+      final entryEnd = entry.end;
+      final lastEnd = lastEntry.end;
+      if (entryEnd != null && lastEnd != null && entryEnd.isAfter(lastEnd)) {
         lastEntry = entry;
       }
     }

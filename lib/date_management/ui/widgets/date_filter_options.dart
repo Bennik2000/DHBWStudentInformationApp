@@ -4,16 +4,16 @@ import 'package:dhbwstudentapp/date_management/ui/viewmodels/date_management_vie
 import 'package:flutter/material.dart';
 
 class DateFilterOptions extends StatefulWidget {
-  final DateManagementViewModel viewModel;
+  final DateManagementViewModel? viewModel;
 
-  const DateFilterOptions({Key key, this.viewModel}) : super(key: key);
+  const DateFilterOptions({Key? key, this.viewModel}) : super(key: key);
 
   @override
   _DateFilterOptionsState createState() => _DateFilterOptionsState(viewModel);
 }
 
 class _DateFilterOptionsState extends State<DateFilterOptions> {
-  final DateManagementViewModel viewModel;
+  final DateManagementViewModel? viewModel;
 
   bool _isExpanded = false;
 
@@ -81,31 +81,31 @@ class _DateFilterOptionsState extends State<DateFilterOptions> {
   Widget _buildCollapsedChips() {
     var chips = <Widget>[];
 
-    if (viewModel.showPassedDates && viewModel.showFutureDates) {
+    if (viewModel?.showPassedDates == true && viewModel?.showFutureDates == true) {
       chips.add(Chip(
         label: Text(L.of(context).dateManagementChipFutureAndPast),
         visualDensity: VisualDensity.compact,
       ));
-    } else if (viewModel.showFutureDates) {
+    } else if (viewModel?.showFutureDates == true) {
       chips.add(Chip(
         label: Text(L.of(context).dateManagementChipOnlyFuture),
         visualDensity: VisualDensity.compact,
       ));
-    } else if (viewModel.showPassedDates) {
+    } else if (viewModel?.showPassedDates == true) {
       chips.add(Chip(
         label: Text(L.of(context).dateManagementChipOnlyPassed),
         visualDensity: VisualDensity.compact,
       ));
     }
 
-    if (viewModel.currentSelectedYear != null) {
+    if (viewModel?.currentSelectedYear != null) {
       chips.add(Chip(
-        label: Text(viewModel.currentSelectedYear),
+        label: Text(viewModel!.currentSelectedYear!),
         visualDensity: VisualDensity.compact,
       ));
     }
 
-    var database = viewModel.currentDateDatabase?.displayName ?? "";
+    var database = viewModel?.currentDateDatabase?.displayName ?? "";
     if (database != "") {
       chips.add(Chip(
         label: Text(database),
@@ -145,11 +145,11 @@ class _DateFilterOptionsState extends State<DateFilterOptions> {
                   ),
                   Expanded(
                     flex: 1,
-                    child: DropdownButton(
+                    child: DropdownButton<DateDatabase?>(
                       isExpanded: true,
-                      value: viewModel.currentDateDatabase,
+                      value: viewModel?.currentDateDatabase,
                       onChanged: (value) {
-                        viewModel.setCurrentDateDatabase(value);
+                        if (value != null) viewModel?.setCurrentDateDatabase(value);
                       },
                       items: _buildDatabaseMenuItems(),
                     ),
@@ -169,11 +169,11 @@ class _DateFilterOptionsState extends State<DateFilterOptions> {
                   ),
                   Expanded(
                     flex: 1,
-                    child: DropdownButton(
+                    child: DropdownButton<String?>(
                       isExpanded: true,
-                      value: viewModel.currentSelectedYear,
+                      value: viewModel?.currentSelectedYear,
                       onChanged: (value) {
-                        viewModel.setCurrentSelectedYear(value);
+                        if (value != null) viewModel?.setCurrentSelectedYear(value);
                       },
                       items: _buildYearsMenuItems(),
                     ),
@@ -182,18 +182,18 @@ class _DateFilterOptionsState extends State<DateFilterOptions> {
               ),
               CheckboxListTile(
                 title: Text(L.of(context).dateManagementCheckBoxFutureDates),
-                value: viewModel.showFutureDates,
+                value: viewModel?.showFutureDates ?? false,
                 dense: true,
-                onChanged: (bool value) {
-                  viewModel.setShowFutureDates(value);
+                onChanged: (bool? value) {
+                  viewModel?.setShowFutureDates(value ?? false);
                 },
               ),
               CheckboxListTile(
                 title: Text(L.of(context).dateManagementCheckBoxPassedDates),
-                value: viewModel.showPassedDates,
+                value: viewModel?.showPassedDates ?? false,
                 dense: true,
-                onChanged: (bool value) {
-                  viewModel.setShowPassedDates(value);
+                onChanged: (bool? value) {
+                  viewModel?.setShowPassedDates(value ?? false);
                 },
               ),
             ],
@@ -211,7 +211,7 @@ class _DateFilterOptionsState extends State<DateFilterOptions> {
                   _isExpanded = false;
                 });
 
-                viewModel.updateDates();
+                viewModel?.updateDates();
               },
             ),
           ),
@@ -223,7 +223,7 @@ class _DateFilterOptionsState extends State<DateFilterOptions> {
   List<DropdownMenuItem<String>> _buildYearsMenuItems() {
     var yearMenuItems = <DropdownMenuItem<String>>[];
 
-    for (var year in viewModel.years) {
+    for (var year in viewModel?.years ?? []) {
       yearMenuItems.add(DropdownMenuItem(
         child: Text(year),
         value: year,
@@ -235,7 +235,7 @@ class _DateFilterOptionsState extends State<DateFilterOptions> {
   List<DropdownMenuItem<DateDatabase>> _buildDatabaseMenuItems() {
     var databaseMenuItems = <DropdownMenuItem<DateDatabase>>[];
 
-    for (var database in viewModel.allDateDatabases) {
+    for (var database in viewModel?.allDateDatabases ?? []) {
       databaseMenuItems.add(DropdownMenuItem(
         child: Text(database.displayName),
         value: database,
