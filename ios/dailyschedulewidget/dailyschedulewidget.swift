@@ -10,6 +10,16 @@ import WidgetKit
 import SwiftUI
 import Intents
 
+/// Minimal ConfigurationIntent implementation to avoid Xcode auto-generation issues
+class ConfigurationIntent: INIntent {
+    override init() {
+        super.init()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+    }
+}
 
 
 struct Provider: IntentTimelineProvider {
